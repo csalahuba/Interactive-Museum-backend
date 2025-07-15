@@ -1,7 +1,9 @@
 public interface IArtifactRepository
 {
     IQueryable<Artifacts> GetArtifacts();
-    Task AddArtifacts(List<Artifacts> artifacts);
-    Task UpdateArtifacts(List<Artifacts> artifacts);
-    Task DeleteArtifacts(List<Artifacts> artifacts);
+    IQueryable<Museums> GetMuseums();
+    IQueryable<Beacons> GetBeacons();
+    Task AddArtifact(Artifacts artifact);
+    Task UpdateArtifact(Artifacts artifact);
+    Task DeleteArtifact(Artifacts artifact);
 }

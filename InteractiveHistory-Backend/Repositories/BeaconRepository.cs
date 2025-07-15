@@ -4,12 +4,10 @@ using Microsoft.EntityFrameworkCore;
 public class BeaconRepository : IBeaconRepository
 {
     private readonly MuseumContext _context;
-    private readonly ILogger<BeaconRepository> _logger;
 
-    public BeaconRepository(MuseumContext context, ILogger<BeaconRepository> logger)
+    public BeaconRepository(MuseumContext context)
     {
         _context = context;
-        _logger = logger;
     }
 
     public IQueryable<Beacons> GetBeacons()
@@ -17,54 +15,21 @@ public class BeaconRepository : IBeaconRepository
         return _context.Beacons;
     }
 
-    public async Task AddBeacons(List<Beacons> beacons)
+    public async Task AddBeacon(Beacons beacon)
     {
-        foreach (var beacon in beacons)
-        {
-            try
-            {
-                _context.Beacons.Add(beacon);
-                await _context.SaveChangesAsync();
-            }
-            catch (Exception)
-            {
-                _logger.LogWarning($"Can\'t add beacon with {beacon.Id} id");
-                _context.Entry(beacons).State = EntityState.Detached;
-            }
-        }
+        _context.Beacons.Add(beacon);
+        await _context.SaveChangesAsync();
     }
 
-    public async Task UpdateBeacons(List<Beacons> beacons)
+    public async Task UpdateBeacon(Beacons beacon)
     {
-        foreach (var beacon in beacons)
-        {
-            try
-            {
-                _context.Beacons.Update(beacon);
-                await _context.SaveChangesAsync();
-            }
-            catch (Exception)
-            {
-                _logger.LogWarning($"Can\'t update beacon with {beacon.Id} id");
-                _context.Entry(beacons).State = EntityState.Detached;
-            }
-        }
+        _context.Beacons.Update(beacon);
+        await _context.SaveChangesAsync();
     }
 
-    public async Task DeleteBeacons(List<Beacons> beacons)
+    public async Task DeleteBeacon(Beacons beacon)
     {
-        foreach (var beacon in beacons)
-        {
-            try
-            {
-                _context.Beacons.Remove(beacon);
-                await _context.SaveChangesAsync();
-            }
-            catch (Exception)
-            {
-                _logger.LogWarning($"Can\'t delete beacon with {beacon.Id} id");
-                _context.Entry(beacons).State = EntityState.Detached;
-            }    
-        }
+        _context.Beacons.Remove(beacon);
+        await _context.SaveChangesAsync();
     }
 }

@@ -4,12 +4,10 @@ using Microsoft.EntityFrameworkCore;
 public class ArtifactRepository : IArtifactRepository
 {
     private readonly MuseumContext _context;
-    private readonly ILogger<ArtifactRepository> _logger;
 
-    public ArtifactRepository(MuseumContext context, ILogger<ArtifactRepository> logger)
+    public ArtifactRepository(MuseumContext context)
     {
         _context = context;
-        _logger = logger;
     }
 
     public IQueryable<Artifacts> GetArtifacts()
@@ -17,54 +15,31 @@ public class ArtifactRepository : IArtifactRepository
         return _context.Artifacts;
     }
 
-    public async Task AddArtifacts(List<Artifacts> artifacts)
+    public IQueryable<Museums> GetMuseums()
     {
-        foreach (var artifact in artifacts)
-        {
-            try
-            {
-                _context.Artifacts.Add(artifact);
-                await _context.SaveChangesAsync();
-            }
-            catch (Exception)
-            {
-                _logger.LogWarning($"Can\'t add artifact with {artifact.Id} id");
-                _context.Entry(artifacts).State = EntityState.Detached;
-            }
-        }
+        return _context.Museums;
     }
 
-    public async Task UpdateArtifacts(List<Artifacts> artifacts)
+    public IQueryable<Beacons> GetBeacons()
     {
-        foreach (var artifact in artifacts)
-        {
-            try
-            {
-                _context.Artifacts.Update(artifact);
-                await _context.SaveChangesAsync();
-            }
-            catch (Exception)
-            {
-                _logger.LogWarning($"Can\'t update artifact with {artifact.Id} id");
-                _context.Entry(artifacts).State = EntityState.Detached;
-            }
-        }
+        return _context.Beacons;
     }
 
-    public async Task DeleteArtifacts(List<Artifacts> artifacts)
+    public async Task AddArtifact(Artifacts artifact)
     {
-        foreach (var artifact in artifacts)
-        {
-            try
-            {
-                _context.Artifacts.Remove(artifact);
-                await _context.SaveChangesAsync();
-            }
-            catch (Exception)
-            {
-                _logger.LogWarning($"Can\'t delete artifact with {artifact.Id} id");
-                _context.Entry(artifacts).State = EntityState.Detached;
-            }
-        }
+        _context.Artifacts.Add(artifact);
+        await _context.SaveChangesAsync();
+    }
+
+    public async Task UpdateArtifact(Artifacts artifact)
+    {
+        _context.Artifacts.Update(artifact);
+        await _context.SaveChangesAsync();
+    }
+
+    public async Task DeleteArtifact(Artifacts artifact)
+    {
+        _context.Artifacts.Remove(artifact);
+        await _context.SaveChangesAsync();
     }
 }
