@@ -25,21 +25,21 @@ public class ArtifactRepository : IArtifactRepository
         return _context.Beacons;
     }
 
-    public async Task AddArtifact(Artifacts artifact)
+    public async Task AddArtifacts(List<Artifacts> artifacts)
     {
-        _context.Artifacts.Add(artifact);
+        _context.Artifacts.AddRange(artifacts);
         await _context.SaveChangesAsync();
     }
 
-    public async Task UpdateArtifact(Artifacts artifact)
+    public async Task UpdateArtifacts(List<Artifacts> artifacts)
     {
-        _context.Artifacts.Update(artifact);
+        _context.Artifacts.UpdateRange(artifacts);
         await _context.SaveChangesAsync();
     }
 
-    public async Task DeleteArtifact(Artifacts artifact)
+    public async Task DeleteArtifacts(List<Artifacts> artifacts)
     {
-        _context.Artifacts.Remove(artifact);
+        _context.Artifacts.RemoveRange(artifacts);
         await _context.SaveChangesAsync();
     }
 }

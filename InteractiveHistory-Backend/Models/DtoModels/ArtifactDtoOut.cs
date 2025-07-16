@@ -17,4 +17,6 @@ public class ArtifactsDtoOut
     public required MuseumsDtoOut Museum { get; set; }
 
     public BeaconsDtoOut? Beacon { get; set; }
+
+    public required string Language { get; set; }
 }

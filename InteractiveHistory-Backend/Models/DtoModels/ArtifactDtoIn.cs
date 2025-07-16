@@ -17,4 +17,6 @@ public class ArtifactsDtoIn
     public int MuseumId { get; set; }
 
     public int? BeaconId { get; set; }
+
+    public required string Language { get; set; }
 }

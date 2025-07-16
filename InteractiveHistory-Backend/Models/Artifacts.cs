@@ -17,4 +17,6 @@ public class Artifacts
     public required Museums Museum { get; set; }
 
     public Beacons? Beacon { get; set; } 
+
+    public required string Language { get; set; }
 }

@@ -15,4 +15,6 @@ public class MuseumsDtoIn
     public List<ArtifactsDtoOut>? Artifacts { get; set; }
 
     public List<BeaconsDtoIn>? Beacons { get; set; }
+
+    public required string Language { get; set; }
 }

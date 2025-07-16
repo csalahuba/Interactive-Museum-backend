@@ -11,4 +11,6 @@ public class MuseumsDtoOut
     public required double Latitude { get; set; }
 
     public required double Longitude { get; set; }
+
+    public required string Language { get; set; }
 }
