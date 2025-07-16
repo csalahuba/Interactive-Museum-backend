@@ -14,9 +14,9 @@ public class ArtifactsDtoOut
 
     public required List<string> Labels { get; set; }
 
-    public required MuseumsDtoOut Museum { get; set; }
+    public int? MuseumId { get; set; }
 
-    public BeaconsDtoOut? Beacon { get; set; }
+    public int? BeaconId { get; set; }
 
     public required string Language { get; set; }
 }

@@ -14,22 +14,32 @@ public class BeaconRepository : IBeaconRepository
     {
         return _context.Beacons;
     }
-
-    public async Task AddBeacon(Beacons beacon)
+    
+    public IQueryable<Artifacts> GetArtifacts()
     {
-        _context.Beacons.Add(beacon);
+        return _context.Artifacts;
+    }
+
+    public IQueryable<Museums> GetMuseums()
+    {
+        return _context.Museums;
+    }
+
+    public async Task AddBeacons(List<Beacons> beacons)
+    {
+        _context.Beacons.AddRange(beacons);
         await _context.SaveChangesAsync();
     }
 
-    public async Task UpdateBeacon(Beacons beacon)
+    public async Task UpdateBeacons(List<Beacons> beacons)
     {
-        _context.Beacons.Update(beacon);
+        _context.Beacons.UpdateRange(beacons);
         await _context.SaveChangesAsync();
     }
 
-    public async Task DeleteBeacon(Beacons beacon)
+    public async Task DeleteBeacons(List<Beacons> beacons)
     {
-        _context.Beacons.Remove(beacon);
+        _context.Beacons.RemoveRange(beacons);
         await _context.SaveChangesAsync();
     }
 }

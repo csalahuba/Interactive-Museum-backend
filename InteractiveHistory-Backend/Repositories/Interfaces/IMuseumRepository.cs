@@ -1,7 +1,9 @@
 public interface IMuseumRepository
 {
     IQueryable<Museums> GetMuseums();
-    Task AddMuseum(Museums museum);
-    Task UpdateMuseum(Museums museum);
-    Task DeleteMuseum(Museums museum);
+    IQueryable<Beacons> GetBeacons();
+    IQueryable<Artifacts> GetArtifacts();
+    Task AddMuseums(List<Museums> museums);
+    Task UpdateMuseums(List<Museums> museums);
+    Task DeleteMuseums(List<Museums> museums, List<Beacons> beacons);
 }

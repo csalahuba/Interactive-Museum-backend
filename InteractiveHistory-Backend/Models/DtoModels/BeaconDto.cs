@@ -1,4 +1,4 @@
-public class BeaconsDtoIn
+public class BeaconDto
 {
     public required int Id { get; set; }
 
@@ -7,6 +7,4 @@ public class BeaconsDtoIn
     public required int Major { get; set; }
 
     public required string Label { get; set; }
-    
-    public int? ArtifactId { get; set; }
 }

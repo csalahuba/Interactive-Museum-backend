@@ -15,21 +15,35 @@ public class MuseumRepository : IMuseumRepository
         return _context.Museums;
     }
 
-    public async Task AddMuseum(Museums museum)
+    public IQueryable<Beacons> GetBeacons()
     {
-        _context.Museums.Add(museum);
+        return _context.Beacons;
+    }
+    
+    public IQueryable<Artifacts> GetArtifacts()
+    {
+        return _context.Artifacts;
+    }
+
+    public async Task AddMuseums(List<Museums> museums)
+    {
+        _context.Museums.AddRange(museums);
         await _context.SaveChangesAsync();
     }
 
-    public async Task UpdateMuseum(Museums museum)
+    public async Task UpdateMuseums(List<Museums> museums)
     {
-        _context.Museums.Update(museum);
+        _context.Museums.UpdateRange(museums);
         await _context.SaveChangesAsync();
     }
 
-    public async Task DeleteMuseum(Museums museum)
+    public async Task DeleteMuseums(List<Museums> museums, List<Beacons> beacons)
     {
-        _context.Museums.Remove(museum);
+        _context.Museums.RemoveRange(museums);
+        if (beacons.Any())
+        {
+            _context.Beacons.RemoveRange(beacons);
+        }
         await _context.SaveChangesAsync();
     }
 }

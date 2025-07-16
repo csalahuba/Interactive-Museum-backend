@@ -1,7 +1,9 @@
 public interface IBeaconRepository
 {
     IQueryable<Beacons> GetBeacons();
-    Task AddBeacon(Beacons beacon);
-    Task UpdateBeacon(Beacons beacon);
-    Task DeleteBeacon(Beacons beacon);
+    IQueryable<Artifacts> GetArtifacts();
+    IQueryable<Museums> GetMuseums();
+    Task AddBeacons(List<Beacons> beacons);
+    Task UpdateBeacons(List<Beacons> beacons);
+    Task DeleteBeacons(List<Beacons> beacons);
 }

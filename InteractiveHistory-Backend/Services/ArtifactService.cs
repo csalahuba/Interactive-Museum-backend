@@ -23,7 +23,7 @@ public class ArtifactService : IArtifactService
 
         if (museumId != null)
         {
-            repo = repo.Where(a => a.Museum.Id == museumId);
+            repo = repo.Where(a => a.Museum != null && a.Museum.Id == museumId);
         }
 
         if (artifactId != null)
@@ -33,7 +33,7 @@ public class ArtifactService : IArtifactService
 
         if (!string.IsNullOrEmpty(museumName))
         {
-            repo = repo.Where(a => a.Museum.MuseumName.Contains(museumName));
+            repo = repo.Where(a => a.Museum != null && a.Museum.MuseumName.Contains(museumName));
         }
 
         if (!string.IsNullOrEmpty(artifactName))
@@ -75,25 +75,9 @@ public class ArtifactService : IArtifactService
             ArtifactDescription = a.ArtifactDescription,
             ArtifactImages = a.ArtifactImages,
             Labels = a.Labels,
-            Museum = new MuseumsDtoOut
-            {
-                Id = a.Museum.Id,
-                MuseumName = a.Museum.MuseumName,
-                MuseumDescription = a.Museum.MuseumDescription,
-                MuseumImages = a.Museum.MuseumImages,
-                Latitude = a.Museum.Latitude,
-                Longitude = a.Museum.Longitude,
-                Language = a.Museum.Language
-            },
-            Beacon = new BeaconsDtoOut
-            {
-                Id = a.Beacon != null ? a.Beacon.Id : null,
-                Minor = a.Beacon != null ? a.Beacon.Minor : null,
-                Major = a.Beacon != null ? a.Beacon.Major : null,
-                Label = a.Beacon != null ? a.Beacon.Label : null
-            },
+            MuseumId = a.Museum != null ? a.Museum.Id : null,
+            BeaconId = a.Beacon != null ? a.Beacon.Id : null,
             Language = a.Language
-
         }).ToListAsync();
     }
 

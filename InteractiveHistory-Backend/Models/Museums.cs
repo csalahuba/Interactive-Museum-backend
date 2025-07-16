@@ -14,7 +14,7 @@ public class Museums
 
     public required List<Artifacts> Artifacts { get; set; }
 
-    public List<Beacons>? Beacons { get; set; }
-    
+    public required List<Beacons> Beacons { get; set; }
+
     public required string Language { get; set; }
 }

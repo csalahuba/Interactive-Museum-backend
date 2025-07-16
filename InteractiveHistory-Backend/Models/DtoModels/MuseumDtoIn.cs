@@ -12,9 +12,9 @@ public class MuseumsDtoIn
 
     public required double Longitude { get; set; }
 
-    public List<ArtifactsDtoOut>? Artifacts { get; set; }
+    public required List<ArtifactsDtoOut> Artifacts { get; set; }
 
-    public List<BeaconsDtoIn>? Beacons { get; set; }
+    public required List<BeaconDto> Beacons { get; set; }
 
     public required string Language { get; set; }
 }

@@ -14,7 +14,7 @@ public class Artifacts
 
     public required List<string> Labels { get; set; }
 
-    public required Museums Museum { get; set; }
+    public Museums? Museum { get; set; }
 
     public Beacons? Beacon { get; set; } 
 

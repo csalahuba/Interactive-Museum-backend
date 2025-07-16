@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("InteractiveHistory-Backend")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+91f8bec00d1951b98171d926861bccd522fb7a8a")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+786fac95a5bb4a84dff8cfe3cce8b9306beb1250")]
 [assembly: System.Reflection.AssemblyProductAttribute("InteractiveHistory-Backend")]
 [assembly: System.Reflection.AssemblyTitleAttribute("InteractiveHistory-Backend")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

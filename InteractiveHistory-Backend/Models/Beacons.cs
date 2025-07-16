@@ -8,5 +8,4 @@ public class Beacons
 
     public required string Label { get; set; }
 
-    public Artifacts? Artifact { get; set; }
 }
