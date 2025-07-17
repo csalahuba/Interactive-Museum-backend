@@ -90,39 +90,58 @@ public class MuseumService : IMuseumService
             }
 
             var beacons = new List<Beacons>();
+            var existingBeacons = _repository.GetBeacons();
 
             if (museum.Beacons.Any())
             {
                 foreach (var beacon in museum.Beacons)
                 {
-                    beacons.Add(new Beacons
+                    if (!beacons.Any(b => b.Id == beacon.Id))
                     {
-                        Id = beacon.Id,
-                        Minor = beacon.Minor,
-                        Major = beacon.Major,
-                        Label = beacon.Label
-                    });
+                        beacons.Add(new Beacons
+                        {
+                            Id = beacon.Id,
+                            Minor = beacon.Minor,
+                            Major = beacon.Major,
+                            Label = beacon.Label
+                        });
+                    }
+                    else
+                    {
+                        _logger.LogWarning("Can\'t add an existing beacon to a museum!");
+                        continue;
+                    }
+                    
                 }
             }
 
             var artifacts = new List<Artifacts>();
+            var existingArtifacts = _repository.GetArtifacts();
 
             if (museum.Artifacts.Any())
             {
                 foreach (var artifact in museum.Artifacts)
                 {
-                    artifacts.Add(new Artifacts
+                    if (existingArtifacts.Where(a => a.Id == artifact.Id).Select(a => a.Museum) == null)
                     {
-                        Id = artifact.Id,
-                        Floor = artifact.Floor,
-                        Room = artifact.Room,
-                        ArtifactName = artifact.ArtifactName,
-                        ArtifactDescription = artifact.ArtifactDescription,
-                        ArtifactImages = artifact.ArtifactImages,
-                        Labels = artifact.Labels,
-                        Beacon = artifact.BeaconId != null ? _repository.GetBeacons().FirstOrDefault(b => b.Id == artifact.BeaconId) : null,
-                        Language = artifact.Language
-                    });
+                        artifacts.Add(new Artifacts
+                        {
+                            Id = artifact.Id,
+                            Floor = artifact.Floor,
+                            Room = artifact.Room,
+                            ArtifactName = artifact.ArtifactName,
+                            ArtifactDescription = artifact.ArtifactDescription,
+                            ArtifactImages = artifact.ArtifactImages,
+                            Labels = artifact.Labels,
+                            Beacon = artifact.BeaconId != null ? _repository.GetBeacons().FirstOrDefault(b => b.Id == artifact.BeaconId) : null,
+                            Language = artifact.Language
+                        });
+                    }
+                    else
+                    {
+                        _logger.LogWarning("This artifact is occupied by an other museum!");
+                        continue;
+                    }
                 }
             }
 
@@ -165,12 +184,14 @@ public class MuseumService : IMuseumService
     public async Task UpdateMuseums(List<MuseumsDtoIn> museums)
     {
         var museumsToUpdate = new List<Museums>();
+        var wrongMuseums = "";
 
         foreach (var museum in museums)
         {
             if (museum == null)
             {
                 _logger.LogWarning($"Can\'t update empty museum!");
+                wrongMuseums += $"Can\'t update empty museum!\n";
                 continue;
             }
 
@@ -180,6 +201,7 @@ public class MuseumService : IMuseumService
             if (!artifacts.Any() && museum.Artifacts.Any())
             {
                 _logger.LogWarning($"Artifacts not found!");
+                wrongMuseums += $"Artifacts not found!\n";
                 continue;
             }
 
@@ -211,12 +233,18 @@ public class MuseumService : IMuseumService
             _logger.LogError(ex, "Error while saving the beacons!");
             throw new InvalidOperationException("Couldn\'t save the beacons!");
         }
-    }    
+
+        if (wrongMuseums != "")
+        {
+            throw new Exception(wrongMuseums);
+        }
+    }
 
     public async Task DeleteMuseums(List<int> museumIds)
     {
         var museumsToDelete = new List<Museums>();
         var beaconsToDelete = new List<Beacons>();
+        var wrongMuseums = "";
 
         foreach (var museumId in museumIds)
         {
@@ -226,6 +254,7 @@ public class MuseumService : IMuseumService
             if (museum == null)
             {
                 _logger.LogWarning($"Museum can\'t be found: {museumId}!");
+                wrongMuseums += $"Museum can\'t be found: {museumId}!\n";
                 continue;
             }
 
@@ -247,6 +276,11 @@ public class MuseumService : IMuseumService
         {
             _logger.LogError(ex, "Error while saving the museums!");
             throw new InvalidOperationException("Couldn\'t save the museums!");
+        }
+
+        if (wrongMuseums != "")
+        {
+            throw new Exception(wrongMuseums);
         }
     }
 }

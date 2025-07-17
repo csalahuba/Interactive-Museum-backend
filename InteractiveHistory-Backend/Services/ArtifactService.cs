@@ -84,50 +84,60 @@ public class ArtifactService : IArtifactService
     public async Task AddArtifact(List<ArtifactsDtoIn> artifacts)
     {
         var artifactsToAdd = new List<Artifacts>();
+        string wrongArtifacts = "";
 
         foreach (var artifact in artifacts)
         {
             if (artifact == null)
             {
                 _logger.LogWarning($"Can\'t add empty artifact!");
+                wrongArtifacts += "Artifact is null!\n";
                 continue;
             }
 
             var museum = _repository.GetMuseums().FirstOrDefault(m => m.Id == artifact.MuseumId);
-            var beacons = _repository.GetBeacons().FirstOrDefault(b => b.Id == artifact.BeaconId);
+            var beacons = _repository.GetBeacons().FirstOrDefault(b => artifact.Beacon != null && b.Id == artifact.Beacon.Id);
 
-            if (beacons == null && artifact.BeaconId != null)
+            if (museum != null && beacons == null && artifact.Beacon != null && !museum.Beacons.Any(b => b.Id == artifact.Beacon.Id))
             {
-                _logger.LogWarning($"Beacon not found: {artifact.BeaconId} id!");
+                beacons = new Beacons
+                {
+                    Id = artifact.Beacon.Id,
+                    Minor = artifact.Beacon.Minor,
+                    Major = artifact.Beacon.Major,
+                    Label = artifact.Beacon.Label
+                };
+
+                museum.Beacons.Add(beacons);
+            }
+            else if (museum == null)
+            {
+                _logger.LogWarning($"Museum not found: {artifact.MuseumId} id!");
+                wrongArtifacts += $"Museum not found: {artifact.MuseumId} id!\n";
                 continue;
             }
 
             if (_repository.GetArtifacts().Any(a => a.Id == artifact.Id))
             {
                 _logger.LogWarning($"Artifact {artifact.Id} id allreadry exists!");
+                wrongArtifacts += $"Artifact {artifact.Id} id allreadry exists!\n";
                 continue;
             }
 
-            if (museum != null)
+            artifactsToAdd.Add(new Artifacts
             {
-                artifactsToAdd.Add(new Artifacts
-                {
-                    Id = artifact.Id,
-                    Floor = artifact.Floor,
-                    Room = artifact.Room,
-                    ArtifactName = artifact.ArtifactName,
-                    ArtifactDescription = artifact.ArtifactDescription,
-                    ArtifactImages = artifact.ArtifactImages,
-                    Labels = artifact.Labels,
-                    Museum = museum,
-                    Beacon = beacons != null ? beacons : null,
-                    Language = artifact.Language
-                });
-            }
-            else
-            {
-                _logger.LogWarning($"Museum not found: {artifact.MuseumId} id!");
-            }
+                Id = artifact.Id,
+                Floor = artifact.Floor,
+                Room = artifact.Room,
+                ArtifactName = artifact.ArtifactName,
+                ArtifactDescription = artifact.ArtifactDescription,
+                ArtifactImages = artifact.ArtifactImages,
+                Labels = artifact.Labels,
+                Museum = museum,
+                Beacon = beacons,
+                Language = artifact.Language
+            });
+
         }
 
         if (artifactsToAdd == null || !artifactsToAdd.Any())
@@ -144,57 +154,70 @@ public class ArtifactService : IArtifactService
             _logger.LogError(ex, "Error while saving the artifacts!");
             throw new InvalidOperationException("Couldn\'t save the artifacts!");
         }
+
+        if (wrongArtifacts != "")
+        {
+            throw new Exception(wrongArtifacts);
+        }
     }
 
     public async Task UpdateArtifact(List<ArtifactsDtoIn> artifacts)
     {
         var artifactsToUpdate = new List<Artifacts>();
+        string wrongArtifacts = "";
 
         foreach (var artifact in artifacts)
         {
             if (artifact == null)
             {
                 _logger.LogWarning($"Can\'t update empty artifact!");
+                wrongArtifacts += "Empty artifact!\n";
                 continue;
             }
 
             var museum = _repository.GetMuseums().FirstOrDefault(m => m.Id == artifact.MuseumId);
-            var beacons = _repository.GetBeacons().FirstOrDefault(b => b.Id == artifact.BeaconId);
+            var beacons = _repository.GetBeacons().FirstOrDefault(b => artifact.Beacon != null && b.Id == artifact.Beacon.Id);
 
-            if (beacons == null && artifact.BeaconId != null)
+            if (museum != null && beacons == null && artifact.Beacon != null && !museum.Beacons.Any(b => b.Id == artifact.Beacon.Id))
             {
-                _logger.LogWarning($"Beacon not found: {artifact.BeaconId} id!");
+                beacons = new Beacons
+                {
+                    Id = artifact.Beacon.Id,
+                    Minor = artifact.Beacon.Minor,
+                    Major = artifact.Beacon.Major,
+                    Label = artifact.Beacon.Label
+                };
+
+                museum.Beacons.Add(beacons);
+            }
+            else if (museum == null)
+            {
+                _logger.LogWarning($"Museum not found: {artifact.MuseumId}");
+                wrongArtifacts += $"Museum not found: {artifact.MuseumId} id!";
                 continue;
             }
 
             if (!_repository.GetArtifacts().Any(a => a.Id == artifact.Id))
             {
                 _logger.LogWarning($"Artifact {artifact.Id} id doesn\'t exists!");
+                wrongArtifacts += $"Artifact {artifact.Id} id doesn\'t exists!\n";
                 continue;
             }
 
 
-            if (museum != null)
+            artifactsToUpdate.Add(new Artifacts
             {
-                artifactsToUpdate.Add(new Artifacts
-                {
-                    Id = artifact.Id,
-                    Floor = artifact.Floor,
-                    Room = artifact.Room,
-                    ArtifactName = artifact.ArtifactName,
-                    ArtifactDescription = artifact.ArtifactDescription,
-                    ArtifactImages = artifact.ArtifactImages,
-                    Labels = artifact.Labels,
-                    Museum = museum,
-                    Beacon = beacons != null ? beacons : null,
-                    Language = artifact.Language
-                });
-
-            }
-            else
-            {
-                _logger.LogWarning($"Museum not found: {artifact.MuseumId}!");
-            }
+                Id = artifact.Id,
+                Floor = artifact.Floor,
+                Room = artifact.Room,
+                ArtifactName = artifact.ArtifactName,
+                ArtifactDescription = artifact.ArtifactDescription,
+                ArtifactImages = artifact.ArtifactImages,
+                Labels = artifact.Labels,
+                Museum = museum,
+                Beacon = beacons != null ? beacons : null,
+                Language = artifact.Language
+            });
         }
 
         if (artifactsToUpdate == null || !artifactsToUpdate.Any())
@@ -211,12 +234,101 @@ public class ArtifactService : IArtifactService
             _logger.LogError(ex, "Error while saving the artifacts!");
             throw new InvalidOperationException("Couldn\'t save the artifacts!");
         }
+
+        if (wrongArtifacts != "")
+        {
+            throw new Exception(wrongArtifacts);
+        }
     }
 
+    public async Task MoveArtifactBetweenMuseums(int artifactId, int toMuseum, int? beaconId)
+    {
+        var artifact = _repository.GetArtifacts().FirstOrDefault(a => a.Id == artifactId);
+
+        if (artifact == null)
+        {
+            _logger.LogWarning($"Can\'t find artifact with {artifactId} id!");
+            throw new ArgumentException($"Can\'t find artifact with {artifactId} id!");
+        }
+
+        var museum = _repository.GetMuseums().FirstOrDefault(m => m.Id == toMuseum);
+
+        if (museum == null)
+        {
+            _logger.LogWarning($"Can\'t find museum with {toMuseum} id!");
+            throw new ArgumentException($"Can\'t find museum with {toMuseum} id!");
+        }
+
+        if (beaconId != null && museum.Beacons.Any(b => b.Id == beaconId))
+        {
+            artifact.Beacon = _repository.GetBeacons().FirstOrDefault(b => b.Id == beaconId);
+        }
+        else if (beaconId == null || !museum.Beacons.Any(b => b.Id == beaconId))
+        {
+            artifact.Beacon = null;
+        }
+
+        artifact.Museum = museum;
+
+        try
+        {
+            await _repository.UpdateArtifacts([artifact]);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error while saving the artifacts!");
+            throw new InvalidOperationException("Couldn\'t save the artifacts!");
+        }
+    }
+    
+    public async Task MoveArtifactInsideMuseum(int artifactId, int? toRoom, int? toFloor, int? beaconId)
+    {
+        var artifact = _repository.GetArtifacts().FirstOrDefault(a => a.Id == artifactId);
+
+        if (artifact == null)
+        {
+            _logger.LogWarning($"Can\'t find artifact with {artifactId} id!");
+            throw new ArgumentException($"Can\'t find artifact with {artifactId} id!");
+        }
+
+        var museum = _repository.GetMuseums().FirstOrDefault(m => artifact.Museum != null && m.Id == artifact.Museum.Id);
+
+        if (museum == null)
+        {
+            _logger.LogWarning($"Artifact doesn\'t belong to a museum!");
+            throw new ArgumentException($"Artifact doesn\'t belong to a museum!");
+        }
+
+        if (toRoom != null)
+        {
+            artifact.Room = (int) toRoom;
+        }
+
+        if (toFloor != null)
+        {
+            artifact.Floor = (int) toFloor;
+        }
+
+        if (beaconId != null && museum.Beacons.Any(b => b.Id == beaconId))
+        {
+            artifact.Beacon = _repository.GetBeacons().FirstOrDefault(b => b.Id == beaconId);
+        }
+
+        try
+        {
+            await _repository.UpdateArtifacts([artifact]);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error while saving the artifacts!");
+            throw new InvalidOperationException("Couldn\'t save the artifacts!");
+        }
+    }
 
     public async Task DeleteArtifact(List<int> artifactIds)
     {
         var artifactsToDelete = new List<Artifacts>();
+        var wrongArtifacts = "";
 
         foreach (var artifactId in artifactIds)
         {
@@ -225,6 +337,7 @@ public class ArtifactService : IArtifactService
             if (artifact == null)
             {
                 _logger.LogWarning($"Artifact can\'t be found: {artifactId}!");
+                wrongArtifacts += $"Artifact can\'t be found: {artifactId}!\n";
                 continue;
             }
 
@@ -244,6 +357,11 @@ public class ArtifactService : IArtifactService
         {
             _logger.LogError(ex, "Error while saving the artifacts!");
             throw new InvalidOperationException("Couldn\'t save the artifacts!");
+        }
+
+        if (wrongArtifacts != "")
+        {
+            throw new Exception(wrongArtifacts);
         }
     }
 }

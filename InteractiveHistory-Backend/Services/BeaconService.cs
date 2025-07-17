@@ -57,18 +57,21 @@ public class BeaconService : IBeaconService
     public async Task AddBeacons(List<BeaconDto> beacons)
     {
         var beaconsToAdd = new List<Beacons>();
+        var wrongBeacon = "";
 
         foreach (var beacon in beacons)
         {
             if (beacon == null)
             {
                 _logger.LogWarning($"Can\'t add empty beacon!");
+                wrongBeacon += $"Can\'t add empty beacon!\n";
                 continue;
             }
 
             if (_repository.GetBeacons().Any(b => b.Id == beacon.Id))
             {
                 _logger.LogWarning($"Beacon {beacon.Id} id allreadry exists!");
+                wrongBeacon += $"Beacon {beacon.Id} id allreadry exists!\n";
                 continue;
             }
 
@@ -95,23 +98,31 @@ public class BeaconService : IBeaconService
             _logger.LogError(ex, "Error while saving the beacons!");
             throw new InvalidOperationException("Couldn\'t save the beacons!");
         }
+
+        if (wrongBeacon != "")
+        {
+            throw new Exception(wrongBeacon);
+        }
     }
 
     public async Task UpdateBeacons(List<BeaconDto> beacons)
     {
         var beaconsToUpdate = new List<Beacons>();
+        var wrongBeacon = "";
 
         foreach (var beacon in beacons)
         {
             if (beacon == null)
             {
                 _logger.LogWarning($"Can\'t update empty beacon!");
+                wrongBeacon += $"Can\'t update empty beacon!\n";
                 continue;
             }
 
             if (!_repository.GetBeacons().Any(b => b.Id == beacon.Id))
             {
                 _logger.LogWarning($"Beacon {beacon.Id} id doesn\'t exists!");
+                wrongBeacon += $"Beacon {beacon.Id} id doesn\'t exists!\n";
                 continue;
             }
 
@@ -139,11 +150,17 @@ public class BeaconService : IBeaconService
             _logger.LogError(ex, "Error while saving the beacons!");
             throw new InvalidOperationException("Couldn\'t save the beacons!");
         }
+
+        if (wrongBeacon != "")
+        {
+            throw new Exception(wrongBeacon);
+        }
     }
 
     public async Task DeleteBeacons(List<int> beaconIds)
     {
         var beaconsToDelete = new List<Beacons>();
+        var wrongBeacon = "";
 
         foreach (var beaconId in beaconIds)
         {
@@ -152,6 +169,7 @@ public class BeaconService : IBeaconService
             if (beacon == null)
             {
                 _logger.LogWarning($"Beacon can\'t be found: {beaconId}!");
+                wrongBeacon += $"Beacon can\'t be found: {beaconId}!\n";
                 continue;
             }
 
@@ -171,6 +189,11 @@ public class BeaconService : IBeaconService
         {
             _logger.LogError(ex, "Error while saving the beacons!");
             throw new InvalidOperationException("Couldn\'t save the beacons!");
+        }
+
+        if (wrongBeacon != "")
+        {
+            throw new Exception(wrongBeacon);
         }
     }
 }
