@@ -1,10 +1,14 @@
 public class Beacons
 {
-    public required int Id { get; set; }
+    public required string Id { get; set; }
 
     public required int Major { get; set; }
 
     public required int Minor { get; set; }
+
+    public int? TxPower { get; set; }
+
+    public int? PowerFromOneMeter { get; set; }
 
     public required string Label { get; set; }
 

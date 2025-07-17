@@ -12,7 +12,7 @@ public class ArtifactService : IArtifactService
         _logger = logger;
     }
 
-    public async Task<List<ArtifactsDtoOut>> GetArtifacts(int? museumId, int? artifactId, string? museumName, string? artifactName, int? floor, int? room, List<string>? labels, int? beaconId)
+    public async Task<List<ArtifactsDtoOut>> GetArtifacts(int? museumId, int? artifactId, string? museumName, string? artifactName, int? floor, int? room, List<string>? labels, string? beaconId)
     {
         var repo = _repository.GetArtifacts();
 
@@ -241,7 +241,7 @@ public class ArtifactService : IArtifactService
         }
     }
 
-    public async Task MoveArtifactBetweenMuseums(int artifactId, int toMuseum, int? beaconId)
+    public async Task MoveArtifactBetweenMuseums(int artifactId, int toMuseum, string? beaconId)
     {
         var artifact = _repository.GetArtifacts().FirstOrDefault(a => a.Id == artifactId);
 
@@ -281,7 +281,7 @@ public class ArtifactService : IArtifactService
         }
     }
     
-    public async Task MoveArtifactInsideMuseum(int artifactId, int? toRoom, int? toFloor, int? beaconId)
+    public async Task MoveArtifactInsideMuseum(int artifactId, int? toRoom, int? toFloor, string? beaconId)
     {
         var artifact = _repository.GetArtifacts().FirstOrDefault(a => a.Id == artifactId);
 

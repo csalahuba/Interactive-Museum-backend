@@ -11,7 +11,7 @@ public class BeaconService : IBeaconService
         _logger = logger;
     }
 
-    public async Task<List<BeaconDto>> GetBeacons(int? id, int? minor, int? major, string? label)
+    public async Task<List<BeaconDto>> GetBeacons(string? id, int? minor, int? major, string? label)
     {
         var repo = _repository.GetBeacons();
 
@@ -157,7 +157,7 @@ public class BeaconService : IBeaconService
         }
     }
 
-    public async Task DeleteBeacons(List<int> beaconIds)
+    public async Task DeleteBeacons(List<string> beaconIds)
     {
         var beaconsToDelete = new List<Beacons>();
         var wrongBeacon = "";
