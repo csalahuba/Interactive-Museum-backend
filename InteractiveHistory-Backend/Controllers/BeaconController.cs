@@ -13,11 +13,11 @@ public class BeaconController : Controller
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<BeaconDto>>> GetBeacons([FromQuery] int? id, [FromQuery] int? minor, [FromQuery] int? major, [FromQuery] string? label)
+    public async Task<ActionResult<IEnumerable<BeaconDto>>> GetBeacons([FromQuery] string? id, [FromQuery] int? minor, [FromQuery] int? major, [FromQuery] string? label, [FromQuery] int? txPower, [FromQuery] int? powerFromOneMeter)
     {
         try
         {
-            var beacons = await _service.GetBeacons(id, minor, major, label);
+            var beacons = await _service.GetBeacons(id, minor, major, label, txPower, powerFromOneMeter);
             return Ok(beacons);
         }
         catch (KeyNotFoundException)
@@ -71,11 +71,11 @@ public class BeaconController : Controller
     }
 
     [HttpDelete]
-    public async Task<ActionResult> DeleteBeacons([FromQuery] List<int> beaconIds)
+    public async Task<ActionResult> DeleteBeacons([FromQuery] List<BeaconDto> beacons)
     {
         try
         {
-            await _service.DeleteBeacons(beaconIds);
+            await _service.DeleteBeacons(beacons);
             return NoContent();
         }
         catch (ArgumentException argEx)

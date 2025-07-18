@@ -1,6 +1,7 @@
 public class Beacons
 {
-    public required string Id { get; set; }
+    public int Id { get; set; }
+    public required string UUID { get; set; }
 
     public required int Major { get; set; }
 

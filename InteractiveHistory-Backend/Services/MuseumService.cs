@@ -96,14 +96,16 @@ public class MuseumService : IMuseumService
             {
                 foreach (var beacon in museum.Beacons)
                 {
-                    if (!beacons.Any(b => b.Id == beacon.Id))
+                    if (!beacons.Any(b => b.UUID == beacon.UUID && b.Minor == beacon.Minor && b.Major == beacon.Major))
                     {
                         beacons.Add(new Beacons
                         {
-                            Id = beacon.Id,
+                            UUID = beacon.UUID,
                             Minor = beacon.Minor,
                             Major = beacon.Major,
-                            Label = beacon.Label
+                            Label = beacon.Label,
+                            TxPower = beacon.TxPower,
+                            PowerFromOneMeter = beacon.PowerFromOneMeter
                         });
                     }
                     else
@@ -133,7 +135,7 @@ public class MuseumService : IMuseumService
                             ArtifactDescription = artifact.ArtifactDescription,
                             ArtifactImages = artifact.ArtifactImages,
                             Labels = artifact.Labels,
-                            Beacon = artifact.BeaconId != null ? _repository.GetBeacons().FirstOrDefault(b => b.Id == artifact.BeaconId) : null,
+                            Beacon = _repository.GetBeacons().FirstOrDefault(b => artifact.Beacon != null && b.UUID == artifact.Beacon.UUID && b.Minor == artifact.Beacon.Minor && b.Major == artifact.Beacon.Major),
                             Language = artifact.Language
                         });
                     }
@@ -195,7 +197,7 @@ public class MuseumService : IMuseumService
                 continue;
             }
 
-            var beacons = _repository.GetBeacons().Where(b => museum.Beacons.Any(mb => mb.Id == b.Id)).ToList();
+            var beacons = _repository.GetBeacons().Where(b => museum.Beacons.Any(mb => mb.UUID == b.UUID)).ToList();
             var artifacts = _repository.GetArtifacts().Where(a => museum.Artifacts.Any(ma => ma.Id == a.Id)).ToList();
 
             if (!artifacts.Any() && museum.Artifacts.Any())

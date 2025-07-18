@@ -13,11 +13,11 @@ public class ArtifactController : Controller
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<ArtifactsDtoOut>>> GetArtifacts([FromQuery] int? museumId, [FromQuery] int? artifactId, [FromQuery] string? museumName, [FromQuery] string? artifactName, [FromQuery] int? floor, [FromQuery] int? room, [FromQuery] List<string>? labels, [FromQuery] int? beaconId)
+    public async Task<ActionResult<IEnumerable<ArtifactsDtoOut>>> GetArtifacts([FromQuery] int? museumId, [FromQuery] int? artifactId, [FromQuery] string? museumName, [FromQuery] string? artifactName, [FromQuery] int? floor, [FromQuery] int? room, [FromQuery] List<string>? labels, [FromQuery] BeaconDto? beacon)
     {
         try
         {
-            var artifacts = await _service.GetArtifacts(museumId, artifactId, museumName, artifactName, floor, room, labels, beaconId);
+            var artifacts = await _service.GetArtifacts(museumId, artifactId, museumName, artifactName, floor, room, labels, beacon);
             return Ok(artifacts);
         }
         catch (KeyNotFoundException)
@@ -71,11 +71,11 @@ public class ArtifactController : Controller
     }
 
     [HttpPut("MoveBetweenMuseums")]
-    public async Task<ActionResult> MoveArtifactBetweenMuseums([FromQuery] int artifactId, [FromQuery] int toMuseum, [FromQuery] int? beaconId)
+    public async Task<ActionResult> MoveArtifactBetweenMuseums([FromQuery] int artifactId, [FromQuery] int toMuseum, [FromQuery] BeaconDto? beacon)
     {
         try
         {
-            await _service.MoveArtifactBetweenMuseums(artifactId, toMuseum, beaconId);
+            await _service.MoveArtifactBetweenMuseums(artifactId, toMuseum, beacon);
             return Ok("Artifact succesfully moved to another museum!");
         }
         catch (ArgumentException argEx)
@@ -89,11 +89,11 @@ public class ArtifactController : Controller
     }
 
     [HttpPut("MoveInsideMuseum")]
-    public async Task<ActionResult> MoveArtifactInsideMuseum([FromQuery] int artifactId, [FromQuery] int? toRoom, [FromQuery] int? toFloor, [FromQuery] int? beaconId)
+    public async Task<ActionResult> MoveArtifactInsideMuseum([FromQuery] int artifactId, [FromQuery] int? toRoom, [FromQuery] int? toFloor, [FromQuery] BeaconDto? beacon)
     {
         try
         {
-            await _service.MoveArtifactInsideMuseum(artifactId, toRoom, toFloor, beaconId);
+            await _service.MoveArtifactInsideMuseum(artifactId, toRoom, toFloor, beacon);
             return Ok("Artifact succesfully moved inside the museum!");
         }
         catch (ArgumentException argEx)

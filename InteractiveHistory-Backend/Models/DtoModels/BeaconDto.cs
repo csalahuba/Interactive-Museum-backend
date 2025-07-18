@@ -1,6 +1,6 @@
 public class BeaconDto
 {
-    public required string Id { get; set; }
+    public required string UUID { get; set; }
 
     public required int Minor { get; set; }
 

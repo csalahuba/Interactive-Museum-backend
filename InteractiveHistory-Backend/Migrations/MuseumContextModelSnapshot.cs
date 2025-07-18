@@ -92,6 +92,16 @@ namespace InteractiveHistory_Backend.Migrations
                     b.Property<int?>("MuseumsId")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("PowerFromOneMeter")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("TxPower")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("UUID")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.HasKey("Id");
 
                     b.HasIndex("MuseumsId");

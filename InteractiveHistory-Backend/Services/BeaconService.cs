@@ -11,7 +11,7 @@ public class BeaconService : IBeaconService
         _logger = logger;
     }
 
-    public async Task<List<BeaconDto>> GetBeacons(string? id, int? minor, int? major, string? label)
+    public async Task<List<BeaconDto>> GetBeacons(string? id, int? minor, int? major, string? label, int? txPower, int? powerFromOneMeter)
     {
         var repo = _repository.GetBeacons();
 
@@ -22,7 +22,7 @@ public class BeaconService : IBeaconService
 
         if (id != null)
         {
-            repo = repo.Where(b => b.Id == id);
+            repo = repo.Where(b => b.UUID == id);
         }
 
         if (minor != null)
@@ -40,6 +40,16 @@ public class BeaconService : IBeaconService
             repo = repo.Where(b => b.Label == label);
         }
 
+        if (txPower != null)
+        {
+            repo = repo.Where(b => b.TxPower == txPower);
+        }
+
+        if (powerFromOneMeter != null)
+        {
+            repo = repo.Where(b => b.PowerFromOneMeter == powerFromOneMeter);
+        }
+
         if (repo == null || !repo.Any())
         {
             throw new KeyNotFoundException("Can\'t find any beacons!");
@@ -47,10 +57,12 @@ public class BeaconService : IBeaconService
 
         return await repo.Select(b => new BeaconDto
         {
-            Id = b.Id,
+            UUID = b.UUID,
             Minor = b.Minor,
             Major = b.Major,
-            Label = b.Label
+            Label = b.Label,
+            TxPower = b.TxPower,
+            PowerFromOneMeter = b.TxPower
         }).ToListAsync();
     }
 
@@ -68,19 +80,21 @@ public class BeaconService : IBeaconService
                 continue;
             }
 
-            if (_repository.GetBeacons().Any(b => b.Id == beacon.Id))
+            if (_repository.GetBeacons().Any(b => b.UUID == beacon.UUID && b.Minor == beacon.Minor && b.Major == beacon.Major))
             {
-                _logger.LogWarning($"Beacon {beacon.Id} id allreadry exists!");
-                wrongBeacon += $"Beacon {beacon.Id} id allreadry exists!\n";
+                _logger.LogWarning($"Beacon {beacon.UUID} id allreadry exists!");
+                wrongBeacon += $"Beacon {beacon.UUID} id allreadry exists!\n";
                 continue;
             }
 
             beaconsToAdd.Add(new Beacons
             {
-                Id = beacon.Id,
+                UUID = beacon.UUID,
                 Minor = beacon.Minor,
                 Major = beacon.Major,
-                Label = beacon.Label
+                Label = beacon.Label,
+                TxPower = beacon.TxPower,
+                PowerFromOneMeter = beacon.PowerFromOneMeter
             });
         }
 
@@ -119,20 +133,22 @@ public class BeaconService : IBeaconService
                 continue;
             }
 
-            if (!_repository.GetBeacons().Any(b => b.Id == beacon.Id))
+            if (!_repository.GetBeacons().Any(b => b.UUID == beacon.UUID && b.Minor == beacon.Minor && b.Major == beacon.Major))
             {
-                _logger.LogWarning($"Beacon {beacon.Id} id doesn\'t exists!");
-                wrongBeacon += $"Beacon {beacon.Id} id doesn\'t exists!\n";
+                _logger.LogWarning($"Beacon {beacon.UUID} id doesn\'t exists!");
+                wrongBeacon += $"Beacon {beacon.UUID} id doesn\'t exists!\n";
                 continue;
             }
 
 
             beaconsToUpdate.Add(new Beacons
             {
-                Id = beacon.Id,
+                UUID = beacon.UUID,
                 Minor = beacon.Minor,
                 Major = beacon.Major,
-                Label = beacon.Label
+                Label = beacon.Label,
+                TxPower = beacon.TxPower,
+                PowerFromOneMeter = beacon.PowerFromOneMeter
             });
         }
 
@@ -157,23 +173,23 @@ public class BeaconService : IBeaconService
         }
     }
 
-    public async Task DeleteBeacons(List<string> beaconIds)
+    public async Task DeleteBeacons(List<BeaconDto> beacons)
     {
         var beaconsToDelete = new List<Beacons>();
         var wrongBeacon = "";
 
-        foreach (var beaconId in beaconIds)
+        foreach (var beacon in beacons)
         {
-            var beacon = _repository.GetBeacons().First(b => b.Id == beaconId);
+            var beaconFromDatabase = _repository.GetBeacons().First(b => b.UUID == beacon.UUID && b.Minor == beacon.Minor && b.Major == beacon.Major);
 
-            if (beacon == null)
+            if (beaconFromDatabase == null)
             {
-                _logger.LogWarning($"Beacon can\'t be found: {beaconId}!");
-                wrongBeacon += $"Beacon can\'t be found: {beaconId}!\n";
+                _logger.LogWarning($"Beacon can\'t be found: {beacon.UUID} id, {beacon.Minor} minor, {beacon.Major} major!");
+                wrongBeacon += $"Beacon can\'t be found: {beacon.UUID} id, {beacon.Minor} minor, {beacon.Major} major!\n";
                 continue;
             }
 
-            beaconsToDelete.Add(beacon);
+            beaconsToDelete.Add(beaconFromDatabase);
 
             if (beaconsToDelete == null || !beaconsToDelete.Any())
             {

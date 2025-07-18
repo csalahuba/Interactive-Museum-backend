@@ -12,7 +12,7 @@ public class ArtifactService : IArtifactService
         _logger = logger;
     }
 
-    public async Task<List<ArtifactsDtoOut>> GetArtifacts(int? museumId, int? artifactId, string? museumName, string? artifactName, int? floor, int? room, List<string>? labels, string? beaconId)
+    public async Task<List<ArtifactsDtoOut>> GetArtifacts(int? museumId, int? artifactId, string? museumName, string? artifactName, int? floor, int? room, List<string>? labels, BeaconDto? beacon)
     {
         var repo = _repository.GetArtifacts();
 
@@ -56,9 +56,9 @@ public class ArtifactService : IArtifactService
             repo = repo.Where(a => a.Labels.Any(label => labels.Contains(label)));
         }
 
-        if (beaconId != null)
+        if (beacon != null)
         {
-            repo = repo.Where(a => a.Beacon != null && a.Beacon.Id == beaconId);
+            repo = repo.Where(a => a.Beacon != null && a.Beacon.UUID == beacon.UUID && a.Beacon.Minor == beacon.Minor && a.Beacon.Major == beacon.Major);
         }
 
         if (repo == null || !repo.Any())
@@ -76,7 +76,15 @@ public class ArtifactService : IArtifactService
             ArtifactImages = a.ArtifactImages,
             Labels = a.Labels,
             MuseumId = a.Museum != null ? a.Museum.Id : null,
-            BeaconId = a.Beacon != null ? a.Beacon.Id : null,
+            Beacon = a.Beacon != null ? new BeaconDto
+            {
+                UUID = a.Beacon.UUID,
+                Minor = a.Beacon.Minor,
+                Major = a.Beacon.Major,
+                Label = a.Beacon.Label,
+                TxPower = a.Beacon.TxPower,
+                PowerFromOneMeter = a.Beacon.PowerFromOneMeter
+            } : null,
             Language = a.Language
         }).ToListAsync();
     }
@@ -96,16 +104,18 @@ public class ArtifactService : IArtifactService
             }
 
             var museum = _repository.GetMuseums().FirstOrDefault(m => m.Id == artifact.MuseumId);
-            var beacons = _repository.GetBeacons().FirstOrDefault(b => artifact.Beacon != null && b.Id == artifact.Beacon.Id);
+            var beacons = _repository.GetBeacons().FirstOrDefault(b => artifact.Beacon != null && b.UUID == artifact.Beacon.UUID && b.Minor == artifact.Beacon.Minor && b.Major == artifact.Beacon.Major);
 
-            if (museum != null && beacons == null && artifact.Beacon != null && !museum.Beacons.Any(b => b.Id == artifact.Beacon.Id))
+            if (museum != null && beacons == null && artifact.Beacon != null && !museum.Beacons.Any(b => b.UUID == artifact.Beacon.UUID && b.Minor == artifact.Beacon.Minor && b.Major == artifact.Beacon.Major))
             {
                 beacons = new Beacons
                 {
-                    Id = artifact.Beacon.Id,
+                    UUID = artifact.Beacon.UUID,
                     Minor = artifact.Beacon.Minor,
                     Major = artifact.Beacon.Major,
-                    Label = artifact.Beacon.Label
+                    Label = artifact.Beacon.Label,
+                    TxPower = artifact.Beacon.TxPower,
+                    PowerFromOneMeter = artifact.Beacon.PowerFromOneMeter
                 };
 
                 museum.Beacons.Add(beacons);
@@ -176,16 +186,18 @@ public class ArtifactService : IArtifactService
             }
 
             var museum = _repository.GetMuseums().FirstOrDefault(m => m.Id == artifact.MuseumId);
-            var beacons = _repository.GetBeacons().FirstOrDefault(b => artifact.Beacon != null && b.Id == artifact.Beacon.Id);
+            var beacons = _repository.GetBeacons().FirstOrDefault(b => artifact.Beacon != null && b.UUID == artifact.Beacon.UUID && b.Minor == artifact.Beacon.Minor && b.Major == artifact.Beacon.Major);
 
-            if (museum != null && beacons == null && artifact.Beacon != null && !museum.Beacons.Any(b => b.Id == artifact.Beacon.Id))
+            if (museum != null && beacons == null && artifact.Beacon != null && !museum.Beacons.Any(b => b.UUID == artifact.Beacon.UUID && b.Minor == artifact.Beacon.Minor && b.Major == artifact.Beacon.Major))
             {
                 beacons = new Beacons
                 {
-                    Id = artifact.Beacon.Id,
+                    UUID = artifact.Beacon.UUID,
                     Minor = artifact.Beacon.Minor,
                     Major = artifact.Beacon.Major,
-                    Label = artifact.Beacon.Label
+                    Label = artifact.Beacon.Label,
+                    TxPower = artifact.Beacon.TxPower,
+                    PowerFromOneMeter = artifact.Beacon.PowerFromOneMeter
                 };
 
                 museum.Beacons.Add(beacons);
@@ -215,7 +227,7 @@ public class ArtifactService : IArtifactService
                 ArtifactImages = artifact.ArtifactImages,
                 Labels = artifact.Labels,
                 Museum = museum,
-                Beacon = beacons != null ? beacons : null,
+                Beacon = beacons,
                 Language = artifact.Language
             });
         }
@@ -241,7 +253,7 @@ public class ArtifactService : IArtifactService
         }
     }
 
-    public async Task MoveArtifactBetweenMuseums(int artifactId, int toMuseum, string? beaconId)
+    public async Task MoveArtifactBetweenMuseums(int artifactId, int toMuseum, BeaconDto? beacon)
     {
         var artifact = _repository.GetArtifacts().FirstOrDefault(a => a.Id == artifactId);
 
@@ -259,11 +271,11 @@ public class ArtifactService : IArtifactService
             throw new ArgumentException($"Can\'t find museum with {toMuseum} id!");
         }
 
-        if (beaconId != null && museum.Beacons.Any(b => b.Id == beaconId))
+        if (beacon != null && museum.Beacons.Any(b => artifact.Beacon != null && b.UUID == artifact.Beacon.UUID && b.Minor == artifact.Beacon.Minor && b.Major == artifact.Beacon.Major))
         {
-            artifact.Beacon = _repository.GetBeacons().FirstOrDefault(b => b.Id == beaconId);
+            artifact.Beacon = _repository.GetBeacons().FirstOrDefault(b => artifact.Beacon != null && b.UUID == artifact.Beacon.UUID && b.Minor == artifact.Beacon.Minor && b.Major == artifact.Beacon.Major);
         }
-        else if (beaconId == null || !museum.Beacons.Any(b => b.Id == beaconId))
+        else if (beacon == null || !museum.Beacons.Any(b => artifact.Beacon != null && b.UUID == artifact.Beacon.UUID && b.Minor == artifact.Beacon.Minor && b.Major == artifact.Beacon.Major))
         {
             artifact.Beacon = null;
         }
@@ -281,7 +293,7 @@ public class ArtifactService : IArtifactService
         }
     }
     
-    public async Task MoveArtifactInsideMuseum(int artifactId, int? toRoom, int? toFloor, string? beaconId)
+    public async Task MoveArtifactInsideMuseum(int artifactId, int? toRoom, int? toFloor, BeaconDto? beacon)
     {
         var artifact = _repository.GetArtifacts().FirstOrDefault(a => a.Id == artifactId);
 
@@ -309,9 +321,9 @@ public class ArtifactService : IArtifactService
             artifact.Floor = (int) toFloor;
         }
 
-        if (beaconId != null && museum.Beacons.Any(b => b.Id == beaconId))
+        if (beacon != null && museum.Beacons.Any(b => artifact.Beacon != null && b.UUID == artifact.Beacon.UUID && b.Minor == artifact.Beacon.Minor && b.Major == artifact.Beacon.Major))
         {
-            artifact.Beacon = _repository.GetBeacons().FirstOrDefault(b => b.Id == beaconId);
+            artifact.Beacon = _repository.GetBeacons().FirstOrDefault(b => artifact.Beacon != null && b.UUID == artifact.Beacon.UUID && b.Minor == artifact.Beacon.Minor && b.Major == artifact.Beacon.Major);
         }
 
         try
