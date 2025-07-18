@@ -71,7 +71,7 @@ public class BeaconController : Controller
     }
 
     [HttpDelete]
-    public async Task<ActionResult> DeleteBeacons([FromQuery] List<BeaconDto> beacons)
+    public async Task<ActionResult> DeleteBeacons([FromBody] List<BeaconDto> beacons)
     {
         try
         {

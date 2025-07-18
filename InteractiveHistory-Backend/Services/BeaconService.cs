@@ -133,23 +133,21 @@ public class BeaconService : IBeaconService
                 continue;
             }
 
-            if (!_repository.GetBeacons().Any(b => b.UUID == beacon.UUID && b.Minor == beacon.Minor && b.Major == beacon.Major))
+            var beaconFromDatabase = _repository.GetBeacons().FirstOrDefault(b => b.UUID == beacon.UUID && b.Minor == beacon.Minor && b.Major == beacon.Major);
+
+            if (beaconFromDatabase == null)
             {
                 _logger.LogWarning($"Beacon {beacon.UUID} id doesn\'t exists!");
                 wrongBeacon += $"Beacon {beacon.UUID} id doesn\'t exists!\n";
                 continue;
             }
 
+            beaconFromDatabase.Label = beacon.Label;
+            beaconFromDatabase.TxPower = beacon.TxPower;
+            beaconFromDatabase.PowerFromOneMeter = beacon.PowerFromOneMeter;
 
-            beaconsToUpdate.Add(new Beacons
-            {
-                UUID = beacon.UUID,
-                Minor = beacon.Minor,
-                Major = beacon.Major,
-                Label = beacon.Label,
-                TxPower = beacon.TxPower,
-                PowerFromOneMeter = beacon.PowerFromOneMeter
-            });
+
+            beaconsToUpdate.Add(beaconFromDatabase);
         }
 
         if (beaconsToUpdate == null || !beaconsToUpdate.Any())
