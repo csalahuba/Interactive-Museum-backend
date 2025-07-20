@@ -37,7 +37,7 @@ public class MuseumService : IMuseumService
 
         if (!string.IsNullOrEmpty(museumName))
         {
-            repo = repo.Where(m => m.MuseumName == museumName);
+            repo = repo.Where(m => m.MuseumName.Values.Contains(museumName));
         }
 
         if (artifactId != null)
@@ -52,7 +52,7 @@ public class MuseumService : IMuseumService
 
         if (!string.IsNullOrEmpty(artifactName))
         {
-            var artifacts = _repository.GetArtifacts().Where(a => a.ArtifactName.Contains(artifactName)).ToList();
+            var artifacts = _repository.GetArtifacts().Where(a => a.ArtifactName.Values.Contains(artifactName)).ToList();
             
             if (artifacts.Any())
             {
@@ -72,8 +72,7 @@ public class MuseumService : IMuseumService
             MuseumDescription = a.MuseumDescription,
             MuseumImages = a.MuseumImages,
             Latitude = a.Latitude,
-            Longitude = a.Longitude,
-            Language = a.Language
+            Longitude = a.Longitude
         }).ToListAsync();
     }
 
@@ -135,8 +134,7 @@ public class MuseumService : IMuseumService
                             ArtifactDescription = artifact.ArtifactDescription,
                             ArtifactImages = artifact.ArtifactImages,
                             Labels = artifact.Labels,
-                            Beacon = _repository.GetBeacons().FirstOrDefault(b => artifact.Beacon != null && b.UUID == artifact.Beacon.UUID && b.Minor == artifact.Beacon.Minor && b.Major == artifact.Beacon.Major),
-                            Language = artifact.Language
+                            Beacon = _repository.GetBeacons().FirstOrDefault(b => artifact.Beacon != null && b.UUID == artifact.Beacon.UUID && b.Minor == artifact.Beacon.Minor && b.Major == artifact.Beacon.Major)
                         });
                     }
                     else
@@ -161,7 +159,6 @@ public class MuseumService : IMuseumService
                 MuseumImages = museum.MuseumImages,
                 Latitude = museum.Latitude,
                 Longitude = museum.Longitude,
-                Language = museum.Language,
                 Beacons = beacons,
                 Artifacts = artifacts
             });
@@ -215,7 +212,6 @@ public class MuseumService : IMuseumService
                 MuseumImages = museum.MuseumImages,
                 Latitude = museum.Latitude,
                 Longitude = museum.Longitude,
-                Language = museum.Language,
                 Beacons = beacons,
                 Artifacts = artifacts
             });

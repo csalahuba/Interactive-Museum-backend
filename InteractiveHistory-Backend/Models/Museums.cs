@@ -2,9 +2,9 @@ public class Museums
 {
     public int Id { get; set; }
 
-    public required string MuseumName { get; set; }
+    public required Dictionary<string, string> MuseumName { get; set; }
 
-    public required string MuseumDescription { get; set; }
+    public required Dictionary<string, string> MuseumDescription { get; set; }
 
     public required List<byte[]> MuseumImages { get; set; }
 
@@ -15,6 +15,4 @@ public class Museums
     public required List<Artifacts> Artifacts { get; set; }
 
     public required List<Beacons> Beacons { get; set; }
-
-    public required string Language { get; set; }
 }

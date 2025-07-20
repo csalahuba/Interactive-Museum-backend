@@ -33,12 +33,12 @@ public class ArtifactService : IArtifactService
 
         if (!string.IsNullOrEmpty(museumName))
         {
-            repo = repo.Where(a => a.Museum != null && a.Museum.MuseumName.Contains(museumName));
+            repo = repo.Where(a => a.Museum != null && a.Museum.MuseumName.Values.Contains(museumName));
         }
 
         if (!string.IsNullOrEmpty(artifactName))
         {
-            repo = repo.Where(a => a.ArtifactName.Contains(artifactName));
+            repo = repo.Where(a => a.ArtifactName.Values.Contains(artifactName));
         }
 
         if (floor != null)
@@ -53,7 +53,7 @@ public class ArtifactService : IArtifactService
 
         if (labels != null && labels.Any())
         {
-            repo = repo.Where(a => a.Labels.Any(label => labels.Contains(label)));
+            repo = repo.Where(a => a.Labels.Any(label => labels.Any(l => label.Values.Contains(l))));
         }
 
         if (beacon != null)
@@ -84,8 +84,7 @@ public class ArtifactService : IArtifactService
                 Label = a.Beacon.Label,
                 TxPower = a.Beacon.TxPower,
                 PowerFromOneMeter = a.Beacon.PowerFromOneMeter
-            } : null,
-            Language = a.Language
+            } : null
         }).ToListAsync();
     }
 
@@ -144,8 +143,7 @@ public class ArtifactService : IArtifactService
                 ArtifactImages = artifact.ArtifactImages,
                 Labels = artifact.Labels,
                 Museum = museum,
-                Beacon = beacons,
-                Language = artifact.Language
+                Beacon = beacons
             });
 
         }
@@ -227,8 +225,7 @@ public class ArtifactService : IArtifactService
                 ArtifactImages = artifact.ArtifactImages,
                 Labels = artifact.Labels,
                 Museum = museum,
-                Beacon = beacons,
-                Language = artifact.Language
+                Beacon = beacons
             });
         }
 
