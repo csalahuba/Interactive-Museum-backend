@@ -11,6 +11,26 @@ public class MuseumService : IMuseumService
         _logger = logger;
     }  
 
+    private List<MuseumsDtoOut> parseToMuseumDtoOut(List<Museums> museums)
+    {
+        var museumDtos = new List<MuseumsDtoOut>();
+
+        foreach (var museum in museums)
+        {
+            museumDtos.Add(new MuseumsDtoOut
+            {
+                Id = museum.Id,
+                MuseumName = museum.MuseumName,
+                MuseumDescription = museum.MuseumDescription,
+                MuseumImages = museum.MuseumImages,
+                Latitude = museum.Latitude,
+                Longitude = museum.Longitude
+            });
+        }
+
+        return museumDtos;
+    }
+
     public async Task<List<MuseumsDtoOut>> GetMuseums(int? id, string? museumName, int? latitude, int? longitude, int? artifactId, string? artifactName)
     {
         var repo = _repository.GetMuseums();
@@ -53,7 +73,7 @@ public class MuseumService : IMuseumService
         if (!string.IsNullOrEmpty(artifactName))
         {
             var artifacts = _repository.GetArtifacts().Where(a => a.ArtifactName.Values.Contains(artifactName)).ToList();
-            
+
             if (artifacts.Any())
             {
                 repo = repo.Where(m => m.Artifacts.Any(a => artifacts.Contains(a)));
@@ -76,15 +96,17 @@ public class MuseumService : IMuseumService
         }).ToListAsync();
     }
 
-    public async Task AddMuseums(List<MuseumsDtoIn> museums)
+    public async Task<List<MuseumsDtoOut>> AddMuseums(List<MuseumsDtoIn> museums)
     {
         var museumsToAdd = new List<Museums>();
+        var wrongMuseums = "";
 
         foreach (var museum in museums)
         {
             if (museum == null)
             {
                 _logger.LogWarning($"Can\'t add empty museum!");
+                wrongMuseums += $"Can\'t update empty museum!\n";
                 continue;
             }
 
@@ -110,9 +132,10 @@ public class MuseumService : IMuseumService
                     else
                     {
                         _logger.LogWarning("Can\'t add an existing beacon to a museum!");
+                        wrongMuseums += $"Can\'t add an existing beacon to a museum!\n";
                         continue;
                     }
-                    
+
                 }
             }
 
@@ -140,6 +163,7 @@ public class MuseumService : IMuseumService
                     else
                     {
                         _logger.LogWarning("This artifact is occupied by an other museum!");
+                        wrongMuseums += $"This artifact is occupied by an other museum!\n";
                         continue;
                     }
                 }
@@ -148,6 +172,7 @@ public class MuseumService : IMuseumService
             if (_repository.GetMuseums().Any(m => m.Id == museum.Id))
             {
                 _logger.LogWarning($"Museum {museum.Id} id allready exists!");
+                wrongMuseums += $"Museum {museum.Id} id allready exists!\n";
                 continue;
             }
 
@@ -178,9 +203,16 @@ public class MuseumService : IMuseumService
             _logger.LogError(ex, "Error while saving the museums!");
             throw new InvalidOperationException("Couldn\'t save the museums!");
         }
+
+        if (wrongMuseums != "")
+        {
+            throw new Exception(wrongMuseums);
+        }
+
+        return parseToMuseumDtoOut(museumsToAdd);
     }
 
-    public async Task UpdateMuseums(List<MuseumsDtoIn> museums)
+    public async Task<List<MuseumsDtoOut>> UpdateMuseums(List<MuseumsDtoIn> museums)
     {
         var museumsToUpdate = new List<Museums>();
         var wrongMuseums = "";
@@ -236,6 +268,8 @@ public class MuseumService : IMuseumService
         {
             throw new Exception(wrongMuseums);
         }
+
+        return parseToMuseumDtoOut(museumsToUpdate);
     }
 
     public async Task DeleteMuseums(List<int> museumIds)

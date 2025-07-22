@@ -12,6 +12,37 @@ public class ArtifactService : IArtifactService
         _logger = logger;
     }
 
+    private List<ArtifactsDtoOut> parseToArtifactDtoOut(List<Artifacts> artifacts)
+    {
+        var artifactDto = new List<ArtifactsDtoOut>();
+
+        foreach (var artifact in artifacts)
+        {
+            artifactDto.Add(new ArtifactsDtoOut
+            {
+                Id = artifact.Id,
+                Floor = artifact.Floor,
+                Room = artifact.Room,
+                ArtifactName = artifact.ArtifactName,
+                ArtifactDescription = artifact.ArtifactDescription,
+                ArtifactImages = artifact.ArtifactImages,
+                Labels = artifact.Labels,
+                MuseumId = artifact.Museum != null ? artifact.Museum.Id : null,
+                Beacon = artifact.Beacon != null ? new BeaconDto
+                {
+                    UUID = artifact.Beacon.UUID,
+                    Minor = artifact.Beacon.Minor,
+                    Major = artifact.Beacon.Major,
+                    TxPower = artifact.Beacon.TxPower,
+                    PowerFromOneMeter = artifact.Beacon.PowerFromOneMeter,
+                    Label = artifact.Beacon.Label
+                } : null
+            });
+        }
+
+        return artifactDto;
+    }
+
     public async Task<List<ArtifactsDtoOut>> GetArtifacts(int? museumId, int? artifactId, string? museumName, string? artifactName, int? floor, int? room, List<string>? labels, BeaconDto? beacon)
     {
         var repo = _repository.GetArtifacts();
@@ -88,7 +119,7 @@ public class ArtifactService : IArtifactService
         }).ToListAsync();
     }
 
-    public async Task AddArtifact(List<ArtifactsDtoIn> artifacts)
+    public async Task<List<ArtifactsDtoOut>> AddArtifact(List<ArtifactsDtoIn> artifacts)
     {
         var artifactsToAdd = new List<Artifacts>();
         string wrongArtifacts = "";
@@ -101,6 +132,7 @@ public class ArtifactService : IArtifactService
                 wrongArtifacts += "Artifact is null!\n";
                 continue;
             }
+
 
             var museum = _repository.GetMuseums().FirstOrDefault(m => m.Id == artifact.MuseumId);
             var beacons = _repository.GetBeacons().FirstOrDefault(b => artifact.Beacon != null && b.UUID == artifact.Beacon.UUID && b.Minor == artifact.Beacon.Minor && b.Major == artifact.Beacon.Major);
@@ -167,9 +199,11 @@ public class ArtifactService : IArtifactService
         {
             throw new Exception(wrongArtifacts);
         }
+
+        return parseToArtifactDtoOut(artifactsToAdd);
     }
 
-    public async Task UpdateArtifact(List<ArtifactsDtoIn> artifacts)
+    public async Task<List<ArtifactsDtoOut>> UpdateArtifact(List<ArtifactsDtoIn> artifacts)
     {
         var artifactsToUpdate = new List<Artifacts>();
         string wrongArtifacts = "";
@@ -248,6 +282,8 @@ public class ArtifactService : IArtifactService
         {
             throw new Exception(wrongArtifacts);
         }
+
+        return parseToArtifactDtoOut(artifactsToUpdate);
     }
 
     public async Task MoveArtifactBetweenMuseums(int artifactId, int toMuseum, BeaconDto? beacon)

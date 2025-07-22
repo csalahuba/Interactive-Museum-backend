@@ -24,15 +24,24 @@ public class BeaconController : Controller
         {
             return NoContent();
         }
+        catch (Exception ex)
+        {
+            return BadRequest(ex.Message);
+        }
     }
 
     [HttpPost]
-    public async Task<ActionResult> AddBeacons([FromBody] List<BeaconDto> beacons)
+    public async Task<ActionResult<IEnumerable<BeaconDto>>> AddBeacons([FromBody] List<BeaconDto> beacons)
     {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest("The beacon list is invalid!");
+        }
+
         try
         {
-            await _service.AddBeacons(beacons);
-            return Created();
+            var beaconsAdded = await _service.AddBeacons(beacons);
+            return Created("", beaconsAdded);
         }
         catch (ArgumentException argEx)
         {
@@ -49,12 +58,17 @@ public class BeaconController : Controller
     }
 
     [HttpPut]
-    public async Task<ActionResult> UpdateBeacons([FromBody] List<BeaconDto> beacons)
+    public async Task<ActionResult<IEnumerable<BeaconDto>>> UpdateBeacons([FromBody] List<BeaconDto> beacons)
     {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest("The beacon list is invalid!");
+        }
+
         try
         {
-            await _service.UpdateBeacons(beacons);
-            return Ok("Beacons succesfully updated!");
+            var beaconsUpdated = await _service.UpdateBeacons(beacons);
+            return Ok(beaconsUpdated);
         }
         catch (ArgumentException argEx)
         {
@@ -73,6 +87,11 @@ public class BeaconController : Controller
     [HttpDelete]
     public async Task<ActionResult> DeleteBeacons([FromBody] List<BeaconDto> beacons)
     {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest("The beacon list is invalid!");
+        }
+
         try
         {
             await _service.DeleteBeacons(beacons);

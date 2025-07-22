@@ -1,3 +1,4 @@
+using System.Reflection.Metadata;
 using Microsoft.EntityFrameworkCore;
 
 public class BeaconService : IBeaconService
@@ -9,6 +10,26 @@ public class BeaconService : IBeaconService
     {
         _repository = beaconRepository;
         _logger = logger;
+    }
+
+    private List<BeaconDto> parseToBeaconDto(List<Beacons> beacons)
+    {
+        var beaconDto = new List<BeaconDto>();
+
+        foreach (var beacon in beacons)
+        {
+            beaconDto.Add(new BeaconDto
+            {
+                UUID = beacon.UUID,
+                Minor = beacon.Minor,
+                Major = beacon.Major,
+                TxPower = beacon.TxPower,
+                PowerFromOneMeter = beacon.PowerFromOneMeter,
+                Label = beacon.Label
+            });
+        }
+
+        return beaconDto;
     }
 
     public async Task<List<BeaconDto>> GetBeacons(string? id, int? minor, int? major, string? label, int? txPower, int? powerFromOneMeter)
@@ -66,7 +87,7 @@ public class BeaconService : IBeaconService
         }).ToListAsync();
     }
 
-    public async Task AddBeacons(List<BeaconDto> beacons)
+    public async Task<List<BeaconDto>> AddBeacons(List<BeaconDto> beacons)
     {
         var beaconsToAdd = new List<Beacons>();
         var wrongBeacon = "";
@@ -117,9 +138,11 @@ public class BeaconService : IBeaconService
         {
             throw new Exception(wrongBeacon);
         }
+
+        return parseToBeaconDto(beaconsToAdd);
     }
 
-    public async Task UpdateBeacons(List<BeaconDto> beacons)
+    public async Task<List<BeaconDto>> UpdateBeacons(List<BeaconDto> beacons)
     {
         var beaconsToUpdate = new List<Beacons>();
         var wrongBeacon = "";
@@ -141,6 +164,8 @@ public class BeaconService : IBeaconService
                 wrongBeacon += $"Beacon {beacon.UUID} id doesn\'t exists!\n";
                 continue;
             }
+
+
 
             beaconFromDatabase.Label = beacon.Label;
             beaconFromDatabase.TxPower = beacon.TxPower;
@@ -169,6 +194,8 @@ public class BeaconService : IBeaconService
         {
             throw new Exception(wrongBeacon);
         }
+
+        return parseToBeaconDto(beaconsToUpdate);
     }
 
     public async Task DeleteBeacons(List<BeaconDto> beacons)

@@ -14,7 +14,7 @@ public class ArtifactsDtoIn
 
     public required List<Dictionary<string, string>> Labels { get; set; }
 
-    public int MuseumId { get; set; }
+    public int? MuseumId { get; set; }
 
     public Beacons? Beacon { get; set; }
 }

@@ -24,15 +24,24 @@ public class MuseumController : Controller
         {
             return NoContent();
         }
+        catch (Exception ex)
+        {
+            return BadRequest(ex.Message);
+        }
     }
 
     [HttpPost]
     public async Task<ActionResult> AddMuseums([FromBody] List<MuseumsDtoIn> museums)
     {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest("The museum list is invalid!");
+        }
+
         try
         {
-            await _service.AddMuseums(museums);
-            return Created();
+            var museumsAdded = await _service.AddMuseums(museums);
+            return Created("", museumsAdded);
         }
         catch (ArgumentException argEx)
         {
@@ -51,10 +60,15 @@ public class MuseumController : Controller
     [HttpPut]
     public async Task<ActionResult> UpdateMuseums([FromBody] List<MuseumsDtoIn> museums)
     {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest("The museum list is invalid!");
+        }
+
         try
         {
-            await _service.UpdateMuseums(museums);
-            return Ok("Beacons succesfully updated!");
+            var museumsUpdated = await _service.UpdateMuseums(museums);
+            return Ok(museumsUpdated);
         }
         catch (ArgumentException argEx)
         {
