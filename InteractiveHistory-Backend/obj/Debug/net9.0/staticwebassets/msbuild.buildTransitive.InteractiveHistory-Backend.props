@@ -1,3 +1,0 @@
-﻿<Project>
-  <Import Project="..\buildMultiTargeting\InteractiveHistory-Backend.props" />
-</Project>
