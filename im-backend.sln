@@ -1,0 +1,24 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.2.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "InteractiveHistory-Backend", "InteractiveHistory-Backend\InteractiveHistory-Backend.csproj", "{25775C6F-18CD-2F0D-C37D-CC2761545B98}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{25775C6F-18CD-2F0D-C37D-CC2761545B98}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{25775C6F-18CD-2F0D-C37D-CC2761545B98}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{25775C6F-18CD-2F0D-C37D-CC2761545B98}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{25775C6F-18CD-2F0D-C37D-CC2761545B98}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {6E6F1973-281E-49CE-983D-B823EABCAD96}
+	EndGlobalSection
+EndGlobal

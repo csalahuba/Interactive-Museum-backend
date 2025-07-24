@@ -1,0 +1,113 @@
+using Microsoft.AspNetCore.Mvc;
+
+[ApiController]
+[Route("api/[controller]")]
+
+public class BeaconController : Controller
+{
+    private readonly IBeaconService _service;
+
+    public BeaconController(IBeaconService beaconService)
+    {
+        _service = beaconService;
+    }
+
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<BeaconDto>>> GetBeacons([FromQuery] string? id, [FromQuery] int? minor, [FromQuery] int? major, [FromQuery] string? label, [FromQuery] int? txPower, [FromQuery] int? powerFromOneMeter)
+    {
+        try
+        {
+            var beacons = await _service.GetBeacons(id, minor, major, label, txPower, powerFromOneMeter);
+            return Ok(beacons);
+        }
+        catch (KeyNotFoundException)
+        {
+            return NoContent();
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(ex.Message);
+        }
+    }
+
+    [HttpPost]
+    public async Task<ActionResult<IEnumerable<BeaconDto>>> AddBeacons([FromBody] List<BeaconDto> beacons)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest("The beacon list is invalid!");
+        }
+
+        try
+        {
+            var beaconsAdded = await _service.AddBeacons(beacons);
+            return Created("", beaconsAdded);
+        }
+        catch (ArgumentException argEx)
+        {
+            return BadRequest(argEx.Message);
+        }
+        catch (InvalidOperationException invOprEx)
+        {
+            return BadRequest(invOprEx.Message);
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(ex.Message);
+        }
+    }
+
+    [HttpPut]
+    public async Task<ActionResult<IEnumerable<BeaconDto>>> UpdateBeacons([FromBody] List<BeaconDto> beacons)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest("The beacon list is invalid!");
+        }
+
+        try
+        {
+            var beaconsUpdated = await _service.UpdateBeacons(beacons);
+            return Ok(beaconsUpdated);
+        }
+        catch (ArgumentException argEx)
+        {
+            return BadRequest(argEx.Message);
+        }
+        catch (InvalidOperationException invOprEx)
+        {
+            return BadRequest(invOprEx.Message);
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(ex.Message);
+        }
+    }
+
+    [HttpDelete]
+    public async Task<ActionResult> DeleteBeacons([FromBody] List<BeaconDto> beacons)
+    {
+        if (!ModelState.IsValid)
+        {
+            return BadRequest("The beacon list is invalid!");
+        }
+
+        try
+        {
+            await _service.DeleteBeacons(beacons);
+            return NoContent();
+        }
+        catch (ArgumentException argEx)
+        {
+            return NotFound(argEx.Message);
+        }
+        catch (InvalidOperationException invOprEx)
+        {
+            return BadRequest(invOprEx.Message);
+        }
+        catch (Exception ex)
+        {
+            return NotFound(ex.Message);
+        }
+    }
+}

@@ -1,0 +1,318 @@
+using Microsoft.EntityFrameworkCore;
+
+public class MuseumService : IMuseumService
+{
+    public readonly IMuseumRepository _repository;
+    public readonly ILogger<MuseumService> _logger;
+
+    public MuseumService(IMuseumRepository museumRepository, ILogger<MuseumService> logger)
+    {
+        _repository = museumRepository;
+        _logger = logger;
+    }  
+
+    private List<MuseumsDtoOut> parseToMuseumDtoOut(List<Museums> museums)
+    {
+        var museumDtos = new List<MuseumsDtoOut>();
+
+        foreach (var museum in museums)
+        {
+            museumDtos.Add(new MuseumsDtoOut
+            {
+                Id = museum.Id,
+                MuseumName = museum.MuseumName,
+                MuseumDescription = museum.MuseumDescription,
+                MuseumImages = museum.MuseumImages,
+                Latitude = museum.Latitude,
+                Longitude = museum.Longitude
+            });
+        }
+
+        return museumDtos;
+    }
+
+    public async Task<List<MuseumsDtoOut>> GetMuseums(int? id, string? museumName, int? latitude, int? longitude, int? artifactId, string? artifactName)
+    {
+        var repo = _repository.GetMuseums();
+
+        if (repo == null || !repo.Any())
+        {
+            throw new KeyNotFoundException("Can\'t find any museums!");
+        }
+
+        if (id != null)
+        {
+            repo = repo.Where(m => m.Id == id);
+        }
+
+        if (latitude != null)
+        {
+            repo = repo.Where(m => m.Latitude == latitude);
+        }
+
+        if (longitude != null)
+        {
+            repo = repo.Where(m => m.Longitude == longitude);
+        }
+
+        if (!string.IsNullOrEmpty(museumName))
+        {
+            repo = repo.Where(m => m.MuseumName.Values.Contains(museumName));
+        }
+
+        if (artifactId != null)
+        {
+            var artifact = _repository.GetArtifacts().FirstOrDefault(a => a.Id == artifactId);
+
+            if (artifact != null)
+            {
+                repo = repo.Where(m => m.Artifacts != null && m.Artifacts.Contains(artifact));
+            }
+        }
+
+        if (!string.IsNullOrEmpty(artifactName))
+        {
+            var artifacts = _repository.GetArtifacts().Where(a => a.ArtifactName.Values.Contains(artifactName)).ToList();
+
+            if (artifacts.Any())
+            {
+                repo = repo.Where(m => m.Artifacts.Any(a => artifacts.Contains(a)));
+            }
+        }
+
+        if (repo == null || !repo.Any())
+        {
+            throw new KeyNotFoundException("Can\'t find any museum!");
+        }
+
+        return await repo.Select(a => new MuseumsDtoOut
+        {
+            Id = a.Id,
+            MuseumName = a.MuseumName,
+            MuseumDescription = a.MuseumDescription,
+            MuseumImages = a.MuseumImages,
+            Latitude = a.Latitude,
+            Longitude = a.Longitude
+        }).ToListAsync();
+    }
+
+    public async Task<List<MuseumsDtoOut>> AddMuseums(List<MuseumsDtoIn> museums)
+    {
+        var museumsToAdd = new List<Museums>();
+        var wrongMuseums = "";
+
+        foreach (var museum in museums)
+        {
+            if (museum == null)
+            {
+                _logger.LogWarning($"Can\'t add empty museum!");
+                wrongMuseums += $"Can\'t update empty museum!\n";
+                continue;
+            }
+
+            var beacons = new List<Beacons>();
+            var existingBeacons = _repository.GetBeacons();
+
+            if (museum.Beacons.Any())
+            {
+                foreach (var beacon in museum.Beacons)
+                {
+                    if (!beacons.Any(b => b.UUID == beacon.UUID && b.Minor == beacon.Minor && b.Major == beacon.Major))
+                    {
+                        beacons.Add(new Beacons
+                        {
+                            UUID = beacon.UUID,
+                            Minor = beacon.Minor,
+                            Major = beacon.Major,
+                            Label = beacon.Label,
+                            TxPower = beacon.TxPower,
+                            PowerFromOneMeter = beacon.PowerFromOneMeter
+                        });
+                    }
+                    else
+                    {
+                        _logger.LogWarning("Can\'t add an existing beacon to a museum!");
+                        wrongMuseums += $"Can\'t add an existing beacon to a museum!\n";
+                        continue;
+                    }
+
+                }
+            }
+
+            var artifacts = new List<Artifacts>();
+            var existingArtifacts = _repository.GetArtifacts();
+
+            if (museum.Artifacts.Any())
+            {
+                foreach (var artifact in museum.Artifacts)
+                {
+                    if (existingArtifacts.Where(a => a.Id == artifact.Id).Select(a => a.Museum) == null)
+                    {
+                        artifacts.Add(new Artifacts
+                        {
+                            Id = artifact.Id,
+                            Floor = artifact.Floor,
+                            Room = artifact.Room,
+                            ArtifactName = artifact.ArtifactName,
+                            ArtifactDescription = artifact.ArtifactDescription,
+                            ArtifactImages = artifact.ArtifactImages,
+                            Labels = artifact.Labels,
+                            Beacon = _repository.GetBeacons().FirstOrDefault(b => artifact.Beacon != null && b.UUID == artifact.Beacon.UUID && b.Minor == artifact.Beacon.Minor && b.Major == artifact.Beacon.Major)
+                        });
+                    }
+                    else
+                    {
+                        _logger.LogWarning("This artifact is occupied by an other museum!");
+                        wrongMuseums += $"This artifact is occupied by an other museum!\n";
+                        continue;
+                    }
+                }
+            }
+
+            if (_repository.GetMuseums().Any(m => m.Id == museum.Id))
+            {
+                _logger.LogWarning($"Museum {museum.Id} id allready exists!");
+                wrongMuseums += $"Museum {museum.Id} id allready exists!\n";
+                continue;
+            }
+
+            museumsToAdd.Add(new Museums
+            {
+                Id = museum.Id,
+                MuseumName = museum.MuseumName,
+                MuseumDescription = museum.MuseumDescription,
+                MuseumImages = museum.MuseumImages,
+                Latitude = museum.Latitude,
+                Longitude = museum.Longitude,
+                Beacons = beacons,
+                Artifacts = artifacts
+            });
+        }
+
+        if (museumsToAdd == null || !museumsToAdd.Any())
+        {
+            throw new ArgumentException("Can\'t add any museum!");
+        }
+
+        try
+        {
+            await _repository.AddMuseums(museumsToAdd);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error while saving the museums!");
+            throw new InvalidOperationException("Couldn\'t save the museums!");
+        }
+
+        if (wrongMuseums != "")
+        {
+            throw new Exception(wrongMuseums);
+        }
+
+        return parseToMuseumDtoOut(museumsToAdd);
+    }
+
+    public async Task<List<MuseumsDtoOut>> UpdateMuseums(List<MuseumsDtoIn> museums)
+    {
+        var museumsToUpdate = new List<Museums>();
+        var wrongMuseums = "";
+
+        foreach (var museum in museums)
+        {
+            if (museum == null)
+            {
+                _logger.LogWarning($"Can\'t update empty museum!");
+                wrongMuseums += $"Can\'t update empty museum!\n";
+                continue;
+            }
+
+            var beacons = _repository.GetBeacons().Where(b => museum.Beacons.Any(mb => mb.UUID == b.UUID)).ToList();
+            var artifacts = _repository.GetArtifacts().Where(a => museum.Artifacts.Any(ma => ma.Id == a.Id)).ToList();
+
+            if (!artifacts.Any() && museum.Artifacts.Any())
+            {
+                _logger.LogWarning($"Artifacts not found!");
+                wrongMuseums += $"Artifacts not found!\n";
+                continue;
+            }
+
+            museumsToUpdate.Add(new Museums
+            {
+                Id = museum.Id,
+                MuseumName = museum.MuseumName,
+                MuseumDescription = museum.MuseumDescription,
+                MuseumImages = museum.MuseumImages,
+                Latitude = museum.Latitude,
+                Longitude = museum.Longitude,
+                Beacons = beacons,
+                Artifacts = artifacts
+            });
+        }
+
+        if (museumsToUpdate == null || !museumsToUpdate.Any())
+        {
+            throw new ArgumentException("Can\'t update any artifact!");
+        }
+
+        try
+        {
+            await _repository.UpdateMuseums(museumsToUpdate);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error while saving the beacons!");
+            throw new InvalidOperationException("Couldn\'t save the beacons!");
+        }
+
+        if (wrongMuseums != "")
+        {
+            throw new Exception(wrongMuseums);
+        }
+
+        return parseToMuseumDtoOut(museumsToUpdate);
+    }
+
+    public async Task DeleteMuseums(List<int> museumIds)
+    {
+        var museumsToDelete = new List<Museums>();
+        var beaconsToDelete = new List<Beacons>();
+        var wrongMuseums = "";
+
+        foreach (var museumId in museumIds)
+        {
+            var museum = _repository.GetMuseums().First(b => b.Id == museumId);
+
+
+            if (museum == null)
+            {
+                _logger.LogWarning($"Museum can\'t be found: {museumId}!");
+                wrongMuseums += $"Museum can\'t be found: {museumId}!\n";
+                continue;
+            }
+
+            beaconsToDelete.AddRange(museum.Beacons);
+
+            museumsToDelete.Add(museum);
+
+            if (museumsToDelete == null || !museumsToDelete.Any())
+            {
+                throw new ArgumentException("Can\'t delete any museum!");
+            }
+        }
+
+        try
+        {
+            await _repository.DeleteMuseums(museumsToDelete, beaconsToDelete);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error while saving the museums!");
+            throw new InvalidOperationException("Couldn\'t save the museums!");
+        }
+
+        if (wrongMuseums != "")
+        {
+            throw new Exception(wrongMuseums);
+        }
+    }
+}
