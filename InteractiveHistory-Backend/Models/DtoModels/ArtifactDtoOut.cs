@@ -10,7 +10,7 @@ public class ArtifactsDtoOut
 
     public required Dictionary<string, string> ArtifactDescription { get; set; }
 
-    public required List<byte[]> ArtifactImages { get; set; }
+    public required List<string> ArtifactImages { get; set; }
 
     public required List<Dictionary<string, string>> Labels { get; set; }
 

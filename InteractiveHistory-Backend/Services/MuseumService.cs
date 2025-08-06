@@ -113,7 +113,7 @@ public class MuseumService : IMuseumService
             var beacons = new List<Beacons>();
             var existingBeacons = _repository.GetBeacons();
 
-            if (museum.Beacons.Any())
+            if (museum.Beacons != null && museum.Beacons.Any())
             {
                 foreach (var beacon in museum.Beacons)
                 {
@@ -142,7 +142,7 @@ public class MuseumService : IMuseumService
             var artifacts = new List<Artifacts>();
             var existingArtifacts = _repository.GetArtifacts();
 
-            if (museum.Artifacts.Any())
+            if (museum.Artifacts != null && museum.Artifacts.Any())
             {
                 foreach (var artifact in museum.Artifacts)
                 {
@@ -226,10 +226,10 @@ public class MuseumService : IMuseumService
                 continue;
             }
 
-            var beacons = _repository.GetBeacons().Where(b => museum.Beacons.Any(mb => mb.UUID == b.UUID)).ToList();
-            var artifacts = _repository.GetArtifacts().Where(a => museum.Artifacts.Any(ma => ma.Id == a.Id)).ToList();
+            var beacons = _repository.GetBeacons().Where(b => museum.Beacons != null && museum.Beacons.Any(mb => mb.UUID == b.UUID)).ToList();
+            var artifacts = _repository.GetArtifacts().Where(a => museum.Artifacts != null && museum.Artifacts.Any(ma => ma.Id == a.Id)).ToList();
 
-            if (!artifacts.Any() && museum.Artifacts.Any())
+            if (museum.Artifacts != null && !artifacts.Any() && museum.Artifacts.Any())
             {
                 _logger.LogWarning($"Artifacts not found!");
                 wrongMuseums += $"Artifacts not found!\n";
@@ -280,7 +280,7 @@ public class MuseumService : IMuseumService
 
         foreach (var museumId in museumIds)
         {
-            var museum = _repository.GetMuseums().First(b => b.Id == museumId);
+            var museum = _repository.GetMuseums().Include(m => m.Beacons).FirstOrDefault(b => b.Id == museumId);
 
 
             if (museum == null)

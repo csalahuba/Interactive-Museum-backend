@@ -20,6 +20,7 @@ namespace InteractiveHistory_Backend.Migrations
                 .HasAnnotation("ProductVersion", "9.0.0")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
+            NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "hstore");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
             modelBuilder.Entity("Artifacts", b =>
@@ -30,17 +31,17 @@ namespace InteractiveHistory_Backend.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("ArtifactDescription")
+                    b.Property<Dictionary<string, string>>("ArtifactDescription")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasColumnType("hstore");
 
-                    b.PrimitiveCollection<List<byte[]>>("ArtifactImages")
+                    b.PrimitiveCollection<List<string>>("ArtifactImages")
                         .IsRequired()
-                        .HasColumnType("bytea[]");
+                        .HasColumnType("text[]");
 
-                    b.Property<string>("ArtifactName")
+                    b.Property<Dictionary<string, string>>("ArtifactName")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasColumnType("hstore");
 
                     b.Property<int?>("BeaconId")
                         .HasColumnType("integer");
@@ -48,13 +49,9 @@ namespace InteractiveHistory_Backend.Migrations
                     b.Property<int>("Floor")
                         .HasColumnType("integer");
 
-                    b.PrimitiveCollection<List<string>>("Labels")
+                    b.PrimitiveCollection<List<Dictionary<string, string>>>("Labels")
                         .IsRequired()
-                        .HasColumnType("text[]");
-
-                    b.Property<string>("Language")
-                        .IsRequired()
-                        .HasColumnType("text");
+                        .HasColumnType("hstore[]");
 
                     b.Property<int?>("MuseumId")
                         .HasColumnType("integer");
@@ -117,27 +114,22 @@ namespace InteractiveHistory_Backend.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("Language")
-                        .IsRequired()
-                        .HasColumnType("text");
-
                     b.Property<double>("Latitude")
                         .HasColumnType("double precision");
 
                     b.Property<double>("Longitude")
                         .HasColumnType("double precision");
 
-                    b.Property<string>("MuseumDescription")
+                    b.Property<Dictionary<string, string>>("MuseumDescription")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasColumnType("hstore");
 
-                    b.PrimitiveCollection<List<byte[]>>("MuseumImages")
-                        .IsRequired()
-                        .HasColumnType("bytea[]");
+                    b.PrimitiveCollection<List<string>>("MuseumImages")
+                        .HasColumnType("text[]");
 
                     b.Property<string>("MuseumName")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasColumnType("jsonb");
 
                     b.HasKey("Id");
 

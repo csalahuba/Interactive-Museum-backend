@@ -6,7 +6,7 @@ public class Museums
 
     public required Dictionary<string, string> MuseumDescription { get; set; }
 
-    public required List<byte[]> MuseumImages { get; set; }
+    public List<string>? MuseumImages { get; set; }
 
     public required double Latitude { get; set; }
 
