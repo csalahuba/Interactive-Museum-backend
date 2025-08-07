@@ -31,7 +31,7 @@ public class MuseumService : IMuseumService
         return museumDtos;
     }
 
-    public async Task<List<MuseumsDtoOut>> GetMuseums(int? id, string? museumName, int? latitude, int? longitude, int? artifactId, string? artifactName)
+    public async Task<List<MuseumsDtoOut>> GetMuseums(int? id, string? museumName, double? latitudeMin, double? longitudeMin, double?latitudeMax, double? longitudeMax, int? artifactId, string? artifactName)
     {
         var repo = _repository.GetMuseums();
 
@@ -45,14 +45,14 @@ public class MuseumService : IMuseumService
             repo = repo.Where(m => m.Id == id);
         }
 
-        if (latitude != null)
+        if (latitudeMax != null && latitudeMin != null && latitudeMin <= latitudeMax)
         {
-            repo = repo.Where(m => m.Latitude == latitude);
+            repo = repo.Where(m => m.Latitude >= latitudeMin && m.Latitude <= latitudeMax);
         }
 
-        if (longitude != null)
+        if (longitudeMax != null && longitudeMin != null && longitudeMin <= longitudeMax )
         {
-            repo = repo.Where(m => m.Longitude == longitude);
+            repo = repo.Where(m => m.Longitude >= longitudeMin && m.Longitude <= longitudeMax);
         }
 
         if (!string.IsNullOrEmpty(museumName))
