@@ -33,7 +33,8 @@ public class MuseumService : IMuseumService
 
     public async Task<List<MuseumsDtoOut>> GetMuseums(int? id, string? museumName, double? latitudeMin, double? longitudeMin, double?latitudeMax, double? longitudeMax, int? artifactId, string? artifactName)
     {
-        var repo = _repository.GetMuseums();
+        var originalRepo = _repository.GetMuseums().Include(m => m.Artifacts).Include(m => m.Beacons);
+        IEnumerable<Museums> repo = originalRepo;
 
         if (repo == null || !repo.Any())
         {
@@ -57,7 +58,7 @@ public class MuseumService : IMuseumService
 
         if (!string.IsNullOrEmpty(museumName))
         {
-            repo = repo.Where(m => m.MuseumName.Values.Contains(museumName));
+            repo = repo.AsEnumerable().Where(m => m.MuseumName.Any(name => name.Value.ToLower().Contains(museumName.ToLower())));
         }
 
         if (artifactId != null)
@@ -85,7 +86,7 @@ public class MuseumService : IMuseumService
             throw new KeyNotFoundException("Can\'t find any museum!");
         }
 
-        return await repo.Select(a => new MuseumsDtoOut
+        return repo.Select(a => new MuseumsDtoOut
         {
             Id = a.Id,
             MuseumName = a.MuseumName,
@@ -93,7 +94,7 @@ public class MuseumService : IMuseumService
             MuseumImages = a.MuseumImages,
             Latitude = a.Latitude,
             Longitude = a.Longitude
-        }).ToListAsync();
+        }).ToList();
     }
 
     public async Task<List<MuseumsDtoOut>> AddMuseums(List<MuseumsDtoIn> museums)
