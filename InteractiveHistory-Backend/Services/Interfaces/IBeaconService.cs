@@ -1,6 +1,6 @@
 public interface IBeaconService
 {
-    Task<List<BeaconDto>> GetBeacons(string? id, int? minor, int? major, string? label, int? txPower, int? powerFromOneMeter);
+    Task<List<BeaconDto>> GetBeacons(string? id, int? minor, int? major, string? label, int? txPower, int? powerFromOneMeter, double? coordinateX, double? coordinateY);
 
     Task<List<BeaconDto>> AddBeacons(List<BeaconDto> beacons);
 

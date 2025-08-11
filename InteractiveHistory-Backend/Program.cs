@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var connectionString = Environment.GetEnvironmentVariable("DATABASE_URL") 
+var connectionString = Environment.GetEnvironmentVariable("DatabaseURL")
                        ?? builder.Configuration.GetConnectionString("postgreDb");
 
 if (string.IsNullOrEmpty(connectionString))
