@@ -13,7 +13,7 @@ public class ArtifactController : Controller
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<ArtifactsDtoOut>>> GetArtifacts([FromQuery] int? museumId, [FromQuery] int? artifactId, [FromQuery] string? museumName, [FromQuery] string? artifactName, [FromQuery] int? floor, [FromQuery] int? room, [FromQuery] List<string>? labels, [FromBody] BeaconDto? beacon)
+    public async Task<ActionResult<IEnumerable<ArtifactsDtoOut>>> GetArtifacts([FromQuery] int? museumId, [FromQuery] int? artifactId, [FromQuery] string? museumName, [FromQuery] string? artifactName, [FromQuery] int? floor, [FromQuery] int? room, [FromQuery] List<string>? labels, [FromQuery] int? beacon)
     {
         try
         {

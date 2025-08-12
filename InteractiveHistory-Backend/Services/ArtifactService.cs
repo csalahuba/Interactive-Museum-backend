@@ -12,7 +12,7 @@ public class ArtifactService : IArtifactService
         _logger = logger;
     }
 
-    private List<ArtifactsDtoOut> parseToArtifactDtoOut(List<Artifacts> artifacts)
+    private static List<ArtifactsDtoOut> parseToArtifactDtoOut(List<Artifacts> artifacts)
     {
         var artifactDto = new List<ArtifactsDtoOut>();
 
@@ -43,7 +43,7 @@ public class ArtifactService : IArtifactService
         return artifactDto;
     }
 
-    public async Task<List<ArtifactsDtoOut>> GetArtifacts(int? museumId, int? artifactId, string? museumName, string? artifactName, int? floor, int? room, List<string>? labels, BeaconDto? beacon)
+    public async Task<List<ArtifactsDtoOut>> GetArtifacts(int? museumId, int? artifactId, string? museumName, string? artifactName, int? floor, int? room, List<string>? labels, int? beacon)
     {
         var repo = _repository.GetArtifacts();
 
@@ -89,7 +89,7 @@ public class ArtifactService : IArtifactService
 
         if (beacon != null)
         {
-            repo = repo.Where(a => a.Beacon != null && a.Beacon.UUID == beacon.UUID && a.Beacon.Minor == beacon.Minor && a.Beacon.Major == beacon.Major);
+            repo = repo.Where(a => a.Beacon != null && a.Beacon.Id == beacon);
         }
 
         if (repo == null || !repo.Any())
@@ -116,7 +116,7 @@ public class ArtifactService : IArtifactService
                 TxPower = a.Beacon.TxPower,
                 PowerFromOneMeter = a.Beacon.PowerFromOneMeter
             } : null
-        }).ToListAsync();
+        }).AsNoTracking().ToListAsync();
     }
 
     public async Task<List<ArtifactsDtoOut>> AddArtifact(List<ArtifactsDtoIn> artifacts)
