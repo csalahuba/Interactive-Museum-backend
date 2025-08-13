@@ -13,11 +13,11 @@ public class BeaconController : Controller
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<BeaconDto>>> GetBeacons([FromQuery] string? id, [FromQuery] int? minor, [FromQuery] int? major, [FromQuery] string? label, [FromQuery] int? txPower, [FromQuery] int? powerFromOneMeter, [FromQuery] double? coordinateX, [FromQuery] double? coordinateY)
+    public async Task<ActionResult<IEnumerable<BeaconDto>>> GetBeacons([FromQuery] int? id, [FromQuery] string? uuid, [FromQuery] int? minor, [FromQuery] int? major, [FromQuery] string? label, [FromQuery] int? txPower, [FromQuery] int? powerFromOneMeter, [FromQuery] double? coordinateX, [FromQuery] double? coordinateY)
     {
         try
         {
-            var beacons = await _service.GetBeacons(id, minor, major, label, txPower, powerFromOneMeter, coordinateX, coordinateY);
+            var beacons = await _service.GetBeacons(id, uuid, minor, major, label, txPower, powerFromOneMeter, coordinateX, coordinateY);
             return Ok(beacons);
         }
         catch (KeyNotFoundException)

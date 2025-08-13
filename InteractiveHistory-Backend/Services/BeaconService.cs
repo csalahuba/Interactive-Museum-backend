@@ -20,6 +20,7 @@ public class BeaconService : IBeaconService
         {
             beaconDto.Add(new BeaconDto
             {
+                Id = beacon.Id,
                 UUID = beacon.UUID,
                 Minor = beacon.Minor,
                 Major = beacon.Major,
@@ -34,7 +35,7 @@ public class BeaconService : IBeaconService
         return beaconDto;
     }
 
-    public async Task<List<BeaconDto>> GetBeacons(string? id, int? minor, int? major, string? label, int? txPower, int? powerFromOneMeter, double? coordinateX, double? coordinateY)
+    public async Task<List<BeaconDto>> GetBeacons(int? id, string? uuid, int? minor, int? major, string? label, int? txPower, int? powerFromOneMeter, double? coordinateX, double? coordinateY)
     {
         var repo = _repository.GetBeacons();
 
@@ -45,7 +46,12 @@ public class BeaconService : IBeaconService
 
         if (id != null)
         {
-            repo = repo.Where(b => b.UUID == id);
+            repo = repo.Where(b => b.Id == id);
+        }
+
+        if (uuid != null)
+        {
+            repo = repo.Where(b => b.UUID == uuid);
         }
 
         if (minor != null)
@@ -80,6 +86,7 @@ public class BeaconService : IBeaconService
 
         return await repo.Select(b => new BeaconDto
         {
+            Id = b.Id,
             UUID = b.UUID,
             Minor = b.Minor,
             Major = b.Major,
