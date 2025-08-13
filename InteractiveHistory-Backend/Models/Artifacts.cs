@@ -8,6 +8,8 @@ public class Artifacts
 
     public required List<MultiLanguage> ArtifactName { get; set; }
 
+    public required List<MultiLanguage> ShortArtifactDescription { get; set; }
+
     public required List<MultiLanguage> ArtifactDescription { get; set; }
 
     public required List<string> ArtifactImages { get; set; }
