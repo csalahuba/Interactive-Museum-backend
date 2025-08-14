@@ -166,6 +166,7 @@ public class MuseumService : IMuseumService
         return await repo.Select(a => new MuseumProjectionDto
         {
             Id = a.Id,
+            RoomNumbers = a.RoomNumbers,
             MuseumImages = a.MuseumImages != null && a.MuseumImages.Count != 0 ? a.MuseumImages[0] : null,
             Latitude = a.Latitude,
             Longitude = a.Longitude
@@ -259,6 +260,7 @@ public class MuseumService : IMuseumService
                 MuseumName = museum.MuseumName,
                 MuseumDescription = museum.MuseumDescription,
                 MuseumImages = museum.MuseumImages,
+                RoomNumbers = museum.RoomNumbers,
                 Latitude = museum.Latitude,
                 Longitude = museum.Longitude,
                 Beacons = beacons,
@@ -319,6 +321,7 @@ public class MuseumService : IMuseumService
                 MuseumName = museum.MuseumName,
                 MuseumDescription = museum.MuseumDescription,
                 MuseumImages = museum.MuseumImages,
+                RoomNumbers = museum.RoomNumbers,
                 Latitude = museum.Latitude,
                 Longitude = museum.Longitude,
                 Beacons = beacons,

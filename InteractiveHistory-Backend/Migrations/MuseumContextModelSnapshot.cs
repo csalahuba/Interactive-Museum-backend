@@ -110,6 +110,10 @@ namespace InteractiveHistory_Backend.Migrations
                     b.PrimitiveCollection<List<string>>("MuseumImages")
                         .HasColumnType("text[]");
 
+                    b.PrimitiveCollection<List<int>>("RoomNumbers")
+                        .IsRequired()
+                        .HasColumnType("integer[]");
+
                     b.HasKey("Id");
 
                     b.ToTable("Museums");
@@ -179,6 +183,33 @@ namespace InteractiveHistory_Backend.Migrations
                                 .HasForeignKey("ArtifactsId");
                         });
 
+                    b.OwnsMany("MultiLanguage", "ShortArtifactDescription", b1 =>
+                        {
+                            b1.Property<int>("ArtifactsId")
+                                .HasColumnType("integer");
+
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("integer");
+
+                            NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b1.Property<int>("Id"));
+
+                            b1.Property<string>("Lang")
+                                .IsRequired()
+                                .HasColumnType("text");
+
+                            b1.Property<string>("Text")
+                                .IsRequired()
+                                .HasColumnType("text");
+
+                            b1.HasKey("ArtifactsId", "Id");
+
+                            b1.ToTable("Artifacts_ShortArtifactDescription");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ArtifactsId");
+                        });
+
                     b.OwnsMany("Label", "Labels", b1 =>
                         {
                             b1.Property<int>("ArtifactsId")
@@ -239,6 +270,8 @@ namespace InteractiveHistory_Backend.Migrations
                     b.Navigation("Labels");
 
                     b.Navigation("Museum");
+
+                    b.Navigation("ShortArtifactDescription");
                 });
 
             modelBuilder.Entity("Beacons", b =>

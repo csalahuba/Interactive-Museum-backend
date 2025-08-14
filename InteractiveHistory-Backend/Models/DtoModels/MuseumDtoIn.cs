@@ -6,7 +6,9 @@ public class MuseumsDtoIn
 
     public required List<MultiLanguage> MuseumDescription { get; set; }
 
-    public  List<string>? MuseumImages { get; set; }
+    public List<string>? MuseumImages { get; set; }
+
+    public required List<int> RoomNumbers { get; set; }
 
     public required double Latitude { get; set; }
 
