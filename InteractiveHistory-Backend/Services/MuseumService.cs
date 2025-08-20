@@ -24,7 +24,12 @@ public class MuseumService : IMuseumService
                 MuseumDescription = museum.MuseumDescription,
                 MuseumImages = museum.MuseumImages,
                 Latitude = museum.Latitude,
-                Longitude = museum.Longitude
+                Longitude = museum.Longitude,
+                FloorPlan = museum.FloorPlan,
+                FloorPlanWidth = museum.FloorPlanWidth,
+                FloorPlanHeight = museum.FloorPlanHeight,
+                FloorPlanWidthSvg = museum.FloorPlanWidthSvg,
+                FloorPlanHeightSvg = museum.FloorPlanHeightSvg
             });
         }
 
@@ -55,7 +60,9 @@ public class MuseumService : IMuseumService
                     Minor = artifact.Beacon.Minor,
                     TxPower = artifact.Beacon.TxPower,
                     PowerFromOneMeter = artifact.Beacon.PowerFromOneMeter,
-                    Label = artifact.Beacon.Label
+                    Label = artifact.Beacon.Label,
+                    CoordinateX = artifact.Beacon.CoordinateX,
+                    CoordinateY = artifact.Beacon.CoordinateY
                 } : null
             });
         }
@@ -125,7 +132,12 @@ public class MuseumService : IMuseumService
             MuseumImages = a.MuseumImages,
             Latitude = a.Latitude,
             Longitude = a.Longitude,
-            Artifacts = parseToArtifactDtoOut(a.Artifacts, a.Id)
+            Artifacts = parseToArtifactDtoOut(a.Artifacts, a.Id),
+            FloorPlan = a.FloorPlan,
+            FloorPlanWidth = a.FloorPlanWidth,
+            FloorPlanHeight = a.FloorPlanHeight,
+            FloorPlanWidthSvg = a.FloorPlanWidthSvg,
+            FloorPlanHeightSvg = a.FloorPlanHeightSvg
         }).AsNoTracking().ToListAsync();
     }
 
@@ -203,7 +215,9 @@ public class MuseumService : IMuseumService
                             Major = beacon.Major,
                             Label = beacon.Label,
                             TxPower = beacon.TxPower,
-                            PowerFromOneMeter = beacon.PowerFromOneMeter
+                            PowerFromOneMeter = beacon.PowerFromOneMeter,
+                            CoordinateX = beacon.CoordinateX,
+                            CoordinateY = beacon.CoordinateY
                         });
                     }
                     else
@@ -264,7 +278,12 @@ public class MuseumService : IMuseumService
                 Latitude = museum.Latitude,
                 Longitude = museum.Longitude,
                 Beacons = beacons,
-                Artifacts = artifacts
+                Artifacts = artifacts,
+                FloorPlan = museum.FloorPlan,
+                FloorPlanWidth = museum.FloorPlanWidth,
+                FloorPlanHeight = museum.FloorPlanHeight,
+                FloorPlanWidthSvg = museum.FloorPlanWidthSvg,
+                FloorPlanHeightSvg = museum.FloorPlanHeightSvg
             });
         }
 
@@ -325,7 +344,12 @@ public class MuseumService : IMuseumService
                 Latitude = museum.Latitude,
                 Longitude = museum.Longitude,
                 Beacons = beacons,
-                Artifacts = artifacts
+                Artifacts = artifacts,
+                FloorPlan = museum.FloorPlan,
+                FloorPlanWidth = museum.FloorPlanWidth,
+                FloorPlanHeight = museum.FloorPlanHeight,
+                FloorPlanWidthSvg = museum.FloorPlanWidthSvg,
+                FloorPlanHeightSvg = museum.FloorPlanHeightSvg
             });
         }
 

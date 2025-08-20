@@ -36,7 +36,9 @@ public class ArtifactService : IArtifactService
                     Major = artifact.Beacon.Major,
                     TxPower = artifact.Beacon.TxPower,
                     PowerFromOneMeter = artifact.Beacon.PowerFromOneMeter,
-                    Label = artifact.Beacon.Label
+                    Label = artifact.Beacon.Label,
+                    CoordinateX = artifact.Beacon.CoordinateX,
+                    CoordinateY = artifact.Beacon.CoordinateY
                 } : null
             });
         }
@@ -116,7 +118,9 @@ public class ArtifactService : IArtifactService
                 Major = a.Beacon.Major,
                 Label = a.Beacon.Label,
                 TxPower = a.Beacon.TxPower,
-                PowerFromOneMeter = a.Beacon.PowerFromOneMeter
+                PowerFromOneMeter = a.Beacon.PowerFromOneMeter,
+                CoordinateX = a.Beacon.CoordinateX,
+                CoordinateY = a.Beacon.CoordinateY
             } : null
         }).AsNoTracking().ToListAsync();
     }
@@ -148,7 +152,9 @@ public class ArtifactService : IArtifactService
                     Major = artifact.Beacon.Major,
                     Label = artifact.Beacon.Label,
                     TxPower = artifact.Beacon.TxPower,
-                    PowerFromOneMeter = artifact.Beacon.PowerFromOneMeter
+                    PowerFromOneMeter = artifact.Beacon.PowerFromOneMeter,
+                    CoordinateX = artifact.Beacon.CoordinateX,
+                    CoordinateY = artifact.Beacon.CoordinateY
                 };
 
                 museum.Beacons.Add(beacons);
@@ -232,7 +238,9 @@ public class ArtifactService : IArtifactService
                     Major = artifact.Beacon.Major,
                     Label = artifact.Beacon.Label,
                     TxPower = artifact.Beacon.TxPower,
-                    PowerFromOneMeter = artifact.Beacon.PowerFromOneMeter
+                    PowerFromOneMeter = artifact.Beacon.PowerFromOneMeter,
+                    CoordinateX = artifact.Beacon.CoordinateX,
+                    CoordinateY = artifact.Beacon.CoordinateY
                 };
 
                 museum.Beacons.Add(beacons);

@@ -13,4 +13,14 @@ public class MuseumsDtoOut
     public required double Longitude { get; set; }
 
     public List<ArtifactsDtoOut>? Artifacts { get; set; }
+
+    public required string FloorPlan { get; set; }
+
+    public required double FloorPlanWidth { get; set; }
+
+    public required double FloorPlanHeight { get; set; }
+
+    public required double FloorPlanWidthSvg { get; set; }
+
+    public required double FloorPlanHeightSvg { get; set; }
 }

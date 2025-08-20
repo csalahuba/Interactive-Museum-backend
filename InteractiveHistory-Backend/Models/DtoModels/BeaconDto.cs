@@ -11,4 +11,8 @@ public class BeaconDto
     public int? PowerFromOneMeter { get; set; }
 
     public required string Label { get; set; }
+
+    public required double CoordinateX { get; set; }
+
+    public required double CoordinateY { get; set; }
 }
