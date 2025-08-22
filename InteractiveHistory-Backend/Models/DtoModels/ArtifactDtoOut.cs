@@ -14,7 +14,7 @@ public class ArtifactsDtoOut
 
     public required List<string> ArtifactImages { get; set; }
 
-    public required List<Label> Labels { get; set; }
+    public required List<string> Labels { get; set; }
 
     public int? MuseumId { get; set; }
 
