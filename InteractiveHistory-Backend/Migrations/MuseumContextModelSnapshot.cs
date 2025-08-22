@@ -67,6 +67,12 @@ namespace InteractiveHistory_Backend.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<double>("CoordinateX")
+                        .HasColumnType("double precision");
+
+                    b.Property<double>("CoordinateY")
+                        .HasColumnType("double precision");
+
                     b.Property<string>("Label")
                         .IsRequired()
                         .HasColumnType("text");
@@ -104,6 +110,22 @@ namespace InteractiveHistory_Backend.Migrations
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("FloorPlan")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<double>("FloorPlanHeight")
+                        .HasColumnType("double precision");
+
+                    b.Property<double>("FloorPlanHeightSvg")
+                        .HasColumnType("double precision");
+
+                    b.Property<double>("FloorPlanWidth")
+                        .HasColumnType("double precision");
+
+                    b.Property<double>("FloorPlanWidthSvg")
+                        .HasColumnType("double precision");
 
                     b.Property<double>("Latitude")
                         .HasColumnType("double precision");

@@ -20,6 +20,7 @@ public class BeaconService : IBeaconService
         {
             beaconDto.Add(new BeaconDto
             {
+                ID = beacon.Id,
                 UUID = beacon.UUID,
                 Minor = beacon.Minor,
                 Major = beacon.Major,
@@ -80,6 +81,7 @@ public class BeaconService : IBeaconService
 
         return await repo.Select(b => new BeaconDto
         {
+            ID = b.Id,
             UUID = b.UUID,
             Minor = b.Minor,
             Major = b.Major,

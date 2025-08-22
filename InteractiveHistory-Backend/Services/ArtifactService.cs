@@ -31,6 +31,7 @@ public class ArtifactService : IArtifactService
                 MuseumId = artifact.Museum != null ? artifact.Museum.Id : null,
                 Beacon = artifact.Beacon != null ? new BeaconDto
                 {
+                    ID = artifact.Beacon.Id,
                     UUID = artifact.Beacon.UUID,
                     Minor = artifact.Beacon.Minor,
                     Major = artifact.Beacon.Major,
@@ -113,6 +114,7 @@ public class ArtifactService : IArtifactService
             MuseumId = a.Museum != null ? a.Museum.Id : null,
             Beacon = a.Beacon != null ? new BeaconDto
             {
+                ID = a.Beacon.Id,
                 UUID = a.Beacon.UUID,
                 Minor = a.Beacon.Minor,
                 Major = a.Beacon.Major,

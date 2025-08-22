@@ -55,6 +55,7 @@ public class MuseumService : IMuseumService
                 MuseumId = id,
                 Beacon = artifact.Beacon != null ? new BeaconDto
                 {
+                    ID = artifact.Beacon.Id,
                     UUID = artifact.Beacon.UUID,
                     Major = artifact.Beacon.Major,
                     Minor = artifact.Beacon.Minor,
