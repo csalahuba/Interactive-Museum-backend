@@ -87,7 +87,7 @@ public class ArtifactService : IArtifactService
 
         if (labels != null && labels.Any())
         {
-            repo = repo.Where(a => a.Labels.Any(label => label.Texts.Any(l => labels.Any(lab => lab.ToLower().Contains(l.Text.ToLower())))));
+            repo = repo.Where(a => a.Labels.Any(label => labels.Any(lab => lab.ToLower().Contains(label.ToLower()))));
         }
 
         if (beacon != null)
