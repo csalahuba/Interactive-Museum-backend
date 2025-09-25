@@ -14,7 +14,7 @@ public class Artifacts
 
     public required List<string> ArtifactImages { get; set; }
 
-    public required List<string> Labels { get; set; }
+    public required List<LabelType> Labels { get; set; }
 
     public Museums? Museum { get; set; }
 

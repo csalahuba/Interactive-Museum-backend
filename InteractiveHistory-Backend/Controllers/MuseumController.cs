@@ -13,11 +13,11 @@ public class MuseumController : Controller
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<MuseumsDtoOut>>> GetMuseums([FromQuery] int? id, [FromQuery] string? museumName, [FromQuery] double? latitudeMin, [FromQuery] double? longitudeMin, [FromQuery] double? latitudeMax, [FromQuery] double? longitudeMax, [FromQuery] int? artifactId, [FromQuery] string? artifactName)
+    public async Task<ActionResult<IEnumerable<MuseumsDtoOut>>> GetMuseums([FromQuery] int? id)
     {
         try
         {
-            var museums = await _service.GetMuseums(id, museumName, latitudeMin, longitudeMin, latitudeMax, longitudeMax, artifactId, artifactName);
+            var museums = await _service.GetMuseums(id);
             return Ok(museums);
         }
         catch (KeyNotFoundException)

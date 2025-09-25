@@ -14,10 +14,6 @@ public class MuseumsDtoIn
 
     public required double Longitude { get; set; }
 
-    public List<ArtifactsDtoOut>? Artifacts { get; set; }
-
-    public List<BeaconDto>? Beacons { get; set; }
-
     public required string FloorPlan { get; set; }
 
     public required double FloorPlanWidth { get; set; }

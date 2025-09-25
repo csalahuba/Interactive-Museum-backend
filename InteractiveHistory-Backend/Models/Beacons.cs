@@ -1,6 +1,9 @@
 public class Beacons
 {
     public int Id { get; set; }
+
+    public required Museums Museum { get; set; }
+
     public required string UUID { get; set; }
 
     public required int Major { get; set; }
