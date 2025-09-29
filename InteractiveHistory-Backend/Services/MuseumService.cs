@@ -29,7 +29,8 @@ public class MuseumService : IMuseumService
                 FloorPlanWidth = museum.FloorPlanWidth,
                 FloorPlanHeight = museum.FloorPlanHeight,
                 FloorPlanWidthSvg = museum.FloorPlanWidthSvg,
-                FloorPlanHeightSvg = museum.FloorPlanHeightSvg
+                FloorPlanHeightSvg = museum.FloorPlanHeightSvg,
+                isInteractive = museum.Beacons != null && museum.Beacons.Any() ? true : false
             });
         }
 
@@ -67,7 +68,8 @@ public class MuseumService : IMuseumService
             FloorPlanWidth = a.FloorPlanWidth,
             FloorPlanHeight = a.FloorPlanHeight,
             FloorPlanWidthSvg = a.FloorPlanWidthSvg,
-            FloorPlanHeightSvg = a.FloorPlanHeightSvg
+            FloorPlanHeightSvg = a.FloorPlanHeightSvg,
+            isInteractive = a.Beacons != null && a.Beacons.Any() ? true : false
         }).AsNoTracking().ToListAsync();
     }
 
@@ -226,8 +228,8 @@ public class MuseumService : IMuseumService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error while saving the beacons!");
-            throw new InvalidOperationException("Couldn\'t save the beacons!");
+            _logger.LogError(ex, "Error while saving the museums!");
+            throw new InvalidOperationException("Couldn\'t save the museums!");
         }
 
         if (wrongMuseums != "")

@@ -51,7 +51,7 @@ public class QuestionsService : IQuestionsService
 
         if (!string.IsNullOrEmpty(question))
         {
-            repo = repo.Where(q => q.Question.Contains(question));
+            repo = repo.Where(q => q.Question.Any(q => q.Text.ToLower().Contains(question.ToLower())));
         }
 
         if (!string.IsNullOrEmpty(label))

@@ -36,7 +36,7 @@ public class BeaconService : IBeaconService
         return beaconDto;
     }
 
-    public async Task<List<BeaconDto>> GetBeacons(string? id, int? minor, int? major, string? label, int? txPower, int? powerFromOneMeter, double? coordinateX, double? coordinateY)
+    public async Task<List<BeaconDto>> GetBeacons(string? id, int? museumId, int? minor, int? major, string? label, int? txPower, int? powerFromOneMeter, double? coordinateX, double? coordinateY)
     {
         var repo = _repository.GetBeacons();
 
@@ -48,6 +48,11 @@ public class BeaconService : IBeaconService
         if (id != null)
         {
             repo = repo.Where(b => b.UUID == id);
+        }
+
+        if (museumId != null)
+        {
+            repo = repo.Where(b => b.Museum.Id == museumId);
         }
 
         if (minor != null)

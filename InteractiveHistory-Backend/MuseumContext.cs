@@ -24,6 +24,7 @@ namespace Museum
             modelBuilder.Entity<Artifacts>().OwnsMany(a => a.Labels);
             modelBuilder.Entity<Museums>().OwnsMany(m => m.MuseumName);
             modelBuilder.Entity<Museums>().OwnsMany(m => m.MuseumDescription);
+            modelBuilder.Entity<Questions>().OwnsMany(q => q.Question);
             modelBuilder.Entity<Questions>().OwnsMany(q => q.Labels);
         }
     }

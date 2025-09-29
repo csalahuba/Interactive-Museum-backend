@@ -129,6 +129,52 @@ public class ArtifactService : IArtifactService
         }).AsNoTracking().ToListAsync();
     }
 
+    public async Task<List<ArtifactProjectionDtoOut>> GetEvaluatedArtifacts(ArtifactProjectionDtoIn questionaireWeights)
+    {
+        var artifacts = await _repository.GetArtifacts().Where(a => a.Museum != null && a.Museum.Id == questionaireWeights.museumId).ToListAsync();
+        var evaluatedArtifacts = new List<ArtifactProjectionDtoOut>();
+
+        foreach (var artifact in artifacts)
+        {
+            if (artifact == null)
+            {
+                continue;
+            }
+
+            double totalWeight = 0;
+
+            foreach (var label in questionaireWeights.labels)
+            {
+                if (label == null)
+                {
+                    continue;
+                }
+
+                var artifactLabel = artifact.Labels.FirstOrDefault(l => l.Label == label.Label);
+
+                if (artifactLabel != null)
+                {
+                    totalWeight += label.Weight * artifactLabel.Weight;
+                }
+            }
+
+            evaluatedArtifacts.Add(new ArtifactProjectionDtoOut
+            {
+                ArtifactId = artifact.Id,
+                ArtifactName = artifact.ArtifactName,
+                Weight = totalWeight
+            });
+        }
+
+        if (evaluatedArtifacts == null || !evaluatedArtifacts.Any())
+        {
+            throw new ArgumentException("Can't evaluate artifacts!");
+        }
+
+        return evaluatedArtifacts.OrderByDescending(a => a.Weight).ToList();
+    }
+
+
     public async Task<List<ArtifactsDtoOut>> AddArtifact(List<ArtifactsDtoIn> artifacts)
     {
         var artifactsToAdd = new List<Artifacts>();
