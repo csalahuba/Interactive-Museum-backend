@@ -66,12 +66,12 @@ public class ArtifactService : IArtifactService
 
         if (!string.IsNullOrEmpty(museumName))
         {
-            repo = repo.Where(a => a.Museum != null && a.Museum.MuseumName.Values.Contains(museumName));
+            repo = repo.Where(a => a.Museum != null && a.Museum.MuseumName.Any(name => name.Text.ToLower().Contains(museumName.ToLower())));
         }
 
         if (!string.IsNullOrEmpty(artifactName))
         {
-            repo = repo.Where(a => a.ArtifactName.Values.Contains(artifactName));
+            repo = repo.Where(a => a.ArtifactName.Any(name => name.Text.ToLower().Contains(artifactName.ToLower())));
         }
 
         if (floor != null)
@@ -86,7 +86,7 @@ public class ArtifactService : IArtifactService
 
         if (labels != null && labels.Any())
         {
-            repo = repo.Where(a => a.Labels.Any(label => labels.Any(l => label.Values.Contains(l))));
+            repo = repo.Where(a => a.Labels.Any(label => label.Texts.Any(l => labels.Any(lab => lab.ToLower().Contains(l.Text.ToLower())))));
         }
 
         if (beacon != null)

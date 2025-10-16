@@ -38,8 +38,7 @@ public class MuseumService : IMuseumService
 
     public async Task<List<MuseumsDtoOut>> GetMuseums(int? id, string? museumName, double? latitudeMin, double? longitudeMin, double? latitudeMax, double? longitudeMax, int? artifactId, string? artifactName)
     {
-        var originalRepo = _repository.GetMuseums().Include(m => m.Artifacts).Include(m => m.Beacons);
-        IEnumerable<Museums> repo = originalRepo;
+        var repo = _repository.GetMuseums();
 
         if (repo == null || !repo.Any())
         {
@@ -63,7 +62,7 @@ public class MuseumService : IMuseumService
 
         if (!string.IsNullOrEmpty(museumName))
         {
-            repo = repo.AsEnumerable().Where(m => m.MuseumName.Any(name => name.Value.ToLower().Contains(museumName.ToLower())));
+            repo = repo.Where(m => m.MuseumName.Any(name => name.Text.ToLower().Contains(museumName.ToLower())));
         }
 
         if (artifactId != null)
@@ -78,7 +77,7 @@ public class MuseumService : IMuseumService
 
         if (!string.IsNullOrEmpty(artifactName))
         {
-            var artifacts = _repository.GetArtifacts().Where(a => a.ArtifactName.Values.Contains(artifactName)).ToList();
+            var artifacts = _repository.GetArtifacts().Where(a => a.ArtifactName.Any(name => name.Text.Contains(artifactName)));
 
             if (artifacts.Any())
             {
@@ -91,7 +90,7 @@ public class MuseumService : IMuseumService
             throw new KeyNotFoundException("Can\'t find any museum!");
         }
 
-        return repo.Select(a => new MuseumsDtoOut
+        return await repo.Select(a => new MuseumsDtoOut
         {
             Id = a.Id,
             MuseumName = a.MuseumName,
@@ -104,7 +103,50 @@ public class MuseumService : IMuseumService
             FloorPlanHeight = a.FloorPlanHeight,
             FloorPlanWidthSvg = a.FloorPlanWidthSvg,
             FloorPlanHeightSvg = a.FloorPlanHeightSvg
-        }).ToList();
+        }).ToListAsync();
+    }
+
+    public async Task<List<MuseumProjectionDto>> GetMuseumProjections(int? id, string? museumName, double? latitudeMin, double? longitudeMin, double? latitudeMax, double? longitudeMax)
+    {
+        var repo = _repository.GetMuseums();
+
+        if (repo == null || !repo.Any())
+        {
+            throw new KeyNotFoundException("Can\'t find any museums!");
+        }
+
+        if (id != null)
+        {
+            repo = repo.Where(m => m.Id == id);
+        }
+        
+        if (!string.IsNullOrEmpty(museumName))
+        {
+            repo = repo.Where(m => m.MuseumName.Any(name => name.Text.ToLower().Contains(museumName.ToLower())));
+        }
+
+        if (latitudeMax != null && latitudeMin != null && latitudeMin <= latitudeMax)
+        {
+            repo = repo.Where(m => m.Latitude >= latitudeMin && m.Latitude <= latitudeMax);
+        }
+
+        if (longitudeMax != null && longitudeMin != null && longitudeMin <= longitudeMax )
+        {
+            repo = repo.Where(m => m.Longitude >= longitudeMin && m.Longitude <= longitudeMax);
+        }
+
+        if (repo == null || !repo.Any())
+        {
+            throw new KeyNotFoundException("Can\'t find any museum!");
+        }
+
+        return await repo.Select(a => new MuseumProjectionDto
+        {
+            Id = a.Id,
+            MuseumImages = a.MuseumImages != null && a.MuseumImages.Count != 0 ? a.MuseumImages[0] : null,
+            Latitude = a.Latitude,
+            Longitude = a.Longitude
+        }).ToListAsync();
     }
 
     public async Task<List<MuseumsDtoOut>> AddMuseums(List<MuseumsDtoIn> museums)
