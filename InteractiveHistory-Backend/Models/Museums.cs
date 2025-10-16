@@ -14,7 +14,12 @@ public class Museums
 
     public required double Longitude { get; set; }
 
-    public required List<Artifacts> Artifacts { get; set; }
+    public List<Artifacts>? Artifacts { get; set; }
 
-    public required List<Beacons> Beacons { get; set; }
+    public List<Beacons>? Beacons { get; set; }
+    public required string FloorPlan { get; set; }
+    public required double FloorPlanWidth { get; set; }
+    public required double FloorPlanHeight { get; set; }
+    public required double FloorPlanWidthSvg { get; set; }
+    public required double FloorPlanHeightSvg { get; set; }
 }

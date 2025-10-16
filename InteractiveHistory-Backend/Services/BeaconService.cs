@@ -20,19 +20,22 @@ public class BeaconService : IBeaconService
         {
             beaconDto.Add(new BeaconDto
             {
+                Id = beacon.Id,
                 UUID = beacon.UUID,
                 Minor = beacon.Minor,
                 Major = beacon.Major,
                 TxPower = beacon.TxPower,
                 PowerFromOneMeter = beacon.PowerFromOneMeter,
-                Label = beacon.Label
+                Label = beacon.Label,
+                CoordinateX = beacon.CoordinateX,
+                CoordinateY = beacon.CoordinateY
             });
         }
 
         return beaconDto;
     }
 
-    public async Task<List<BeaconDto>> GetBeacons(string? id, int? minor, int? major, string? label, int? txPower, int? powerFromOneMeter)
+    public async Task<List<BeaconDto>> GetBeacons(int? id, string? uuid, int? minor, int? major, string? label, int? txPower, int? powerFromOneMeter, double? coordinateX, double? coordinateY)
     {
         var repo = _repository.GetBeacons();
 
@@ -43,7 +46,12 @@ public class BeaconService : IBeaconService
 
         if (id != null)
         {
-            repo = repo.Where(b => b.UUID == id);
+            repo = repo.Where(b => b.Id == id);
+        }
+
+        if (uuid != null)
+        {
+            repo = repo.Where(b => b.UUID == uuid);
         }
 
         if (minor != null)
@@ -78,12 +86,15 @@ public class BeaconService : IBeaconService
 
         return await repo.Select(b => new BeaconDto
         {
+            Id = b.Id,
             UUID = b.UUID,
             Minor = b.Minor,
             Major = b.Major,
             Label = b.Label,
             TxPower = b.TxPower,
-            PowerFromOneMeter = b.TxPower
+            PowerFromOneMeter = b.TxPower,
+            CoordinateX = b.CoordinateX,
+            CoordinateY = b.CoordinateY
         }).ToListAsync();
     }
 
@@ -115,7 +126,9 @@ public class BeaconService : IBeaconService
                 Major = beacon.Major,
                 Label = beacon.Label,
                 TxPower = beacon.TxPower,
-                PowerFromOneMeter = beacon.PowerFromOneMeter
+                PowerFromOneMeter = beacon.PowerFromOneMeter,
+                CoordinateX = beacon.CoordinateX,
+                CoordinateY = beacon.CoordinateY
             });
         }
 
