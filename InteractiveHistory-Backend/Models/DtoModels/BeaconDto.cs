@@ -1,5 +1,6 @@
 public class BeaconDto
 {
+    public int Id { get; set; }
     public required string UUID { get; set; }
 
     public required int Minor { get; set; }
@@ -11,4 +12,6 @@ public class BeaconDto
     public int? PowerFromOneMeter { get; set; }
 
     public required string Label { get; set; }
+    public required double CoordinateX { get; set; }
+    public required double CoordinateY { get; set; }
 }

@@ -9,7 +9,7 @@ public class MuseumService : IMuseumService
     {
         _repository = museumRepository;
         _logger = logger;
-    }  
+    }
 
     private List<MuseumsDtoOut> parseToMuseumDtoOut(List<Museums> museums)
     {
@@ -24,14 +24,19 @@ public class MuseumService : IMuseumService
                 MuseumDescription = museum.MuseumDescription,
                 MuseumImages = museum.MuseumImages,
                 Latitude = museum.Latitude,
-                Longitude = museum.Longitude
+                Longitude = museum.Longitude,
+                FloorPlan = museum.FloorPlan,
+                FloorPlanWidth = museum.FloorPlanWidth,
+                FloorPlanHeight = museum.FloorPlanHeight,
+                FloorPlanWidthSvg = museum.FloorPlanWidthSvg,
+                FloorPlanHeightSvg = museum.FloorPlanHeightSvg
             });
         }
 
         return museumDtos;
     }
 
-    public async Task<List<MuseumsDtoOut>> GetMuseums(int? id, string? museumName, double? latitudeMin, double? longitudeMin, double?latitudeMax, double? longitudeMax, int? artifactId, string? artifactName)
+    public async Task<List<MuseumsDtoOut>> GetMuseums(int? id, string? museumName, double? latitudeMin, double? longitudeMin, double? latitudeMax, double? longitudeMax, int? artifactId, string? artifactName)
     {
         var repo = _repository.GetMuseums();
 
@@ -50,7 +55,7 @@ public class MuseumService : IMuseumService
             repo = repo.Where(m => m.Latitude >= latitudeMin && m.Latitude <= latitudeMax);
         }
 
-        if (longitudeMax != null && longitudeMin != null && longitudeMin <= longitudeMax )
+        if (longitudeMax != null && longitudeMin != null && longitudeMin <= longitudeMax)
         {
             repo = repo.Where(m => m.Longitude >= longitudeMin && m.Longitude <= longitudeMax);
         }
@@ -92,7 +97,12 @@ public class MuseumService : IMuseumService
             MuseumDescription = a.MuseumDescription,
             MuseumImages = a.MuseumImages,
             Latitude = a.Latitude,
-            Longitude = a.Longitude
+            Longitude = a.Longitude,
+            FloorPlan = a.FloorPlan,
+            FloorPlanWidth = a.FloorPlanWidth,
+            FloorPlanHeight = a.FloorPlanHeight,
+            FloorPlanWidthSvg = a.FloorPlanWidthSvg,
+            FloorPlanHeightSvg = a.FloorPlanHeightSvg
         }).ToListAsync();
     }
 
@@ -169,7 +179,9 @@ public class MuseumService : IMuseumService
                             Major = beacon.Major,
                             Label = beacon.Label,
                             TxPower = beacon.TxPower,
-                            PowerFromOneMeter = beacon.PowerFromOneMeter
+                            PowerFromOneMeter = beacon.PowerFromOneMeter,
+                            CoordinateX = beacon.CoordinateX,
+                            CoordinateY = beacon.CoordinateY
                         });
                     }
                     else
@@ -178,7 +190,6 @@ public class MuseumService : IMuseumService
                         wrongMuseums += $"Can\'t add an existing beacon to a museum!\n";
                         continue;
                     }
-
                 }
             }
 
@@ -228,7 +239,12 @@ public class MuseumService : IMuseumService
                 Latitude = museum.Latitude,
                 Longitude = museum.Longitude,
                 Beacons = beacons,
-                Artifacts = artifacts
+                Artifacts = artifacts,
+                FloorPlan = museum.FloorPlan,
+                FloorPlanWidth = museum.FloorPlanWidth,
+                FloorPlanHeight = museum.FloorPlanHeight,
+                FloorPlanWidthSvg = museum.FloorPlanWidthSvg,
+                FloorPlanHeightSvg = museum.FloorPlanHeightSvg
             });
         }
 
@@ -288,7 +304,12 @@ public class MuseumService : IMuseumService
                 Latitude = museum.Latitude,
                 Longitude = museum.Longitude,
                 Beacons = beacons,
-                Artifacts = artifacts
+                Artifacts = artifacts,
+                FloorPlan = museum.FloorPlan,
+                FloorPlanWidth = museum.FloorPlanWidth,
+                FloorPlanHeight = museum.FloorPlanHeight,
+                FloorPlanWidthSvg = museum.FloorPlanWidthSvg,
+                FloorPlanHeightSvg = museum.FloorPlanHeightSvg
             });
         }
 
