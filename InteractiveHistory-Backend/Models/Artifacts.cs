@@ -8,11 +8,13 @@ public class Artifacts
 
     public required List<MultiLanguage> ArtifactName { get; set; }
 
+    public required List<MultiLanguage> ShortArtifactDescription { get; set; }
+
     public required List<MultiLanguage> ArtifactDescription { get; set; }
 
     public required List<string> ArtifactImages { get; set; }
 
-    public required List<Label> Labels { get; set; }
+    public required List<string> Labels { get; set; }
 
     public Museums? Museum { get; set; }
 

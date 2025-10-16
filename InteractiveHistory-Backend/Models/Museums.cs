@@ -8,14 +8,16 @@ public class Museums
 
     public List<string>? MuseumImages { get; set; }
 
+    public required List<int> RoomNumbers { get; set; } //A tomb hossza az emeletek szama, igy nem kell kulon custom valtozo
+
     public required double Latitude { get; set; }
 
     public required double Longitude { get; set; }
 
-    public required List<Artifacts> Artifacts { get; set; }
+    public List<Artifacts>? Artifacts { get; set; }
 
-    public required List<Beacons> Beacons { get; set; }
-    public required String FloorPlan { get; set; }
+    public List<Beacons>? Beacons { get; set; }
+    public required string FloorPlan { get; set; }
     public required double FloorPlanWidth { get; set; }
     public required double FloorPlanHeight { get; set; }
     public required double FloorPlanWidthSvg { get; set; }
