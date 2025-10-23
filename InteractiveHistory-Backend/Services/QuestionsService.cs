@@ -70,7 +70,7 @@ public class QuestionsService : IQuestionsService
             Museum = q.Museum.Id,
             Question = q.Question,
             Labels = q.Labels
-        }).ToListAsync();
+        }).AsNoTracking().ToListAsync();
     }
 
     public async Task<List<QuestionaireDto>> AddQuestions(List<QuestionaireDto> questions)
