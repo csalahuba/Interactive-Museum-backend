@@ -4,6 +4,9 @@ using System.Globalization;
 public class Beacons
 {
     public int Id { get; set; }
+
+    public required Museums Museum { get; set; }
+
     public required string UUID { get; set; }
 
     public required int Major { get; set; }
@@ -17,5 +20,4 @@ public class Beacons
     public required string Label { get; set; }
     public required double CoordinateX { get; set; }
     public required double CoordinateY { get; set; }
-
 }

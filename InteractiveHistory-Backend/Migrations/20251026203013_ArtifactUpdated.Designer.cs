@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace InteractiveHistory_Backend.Migrations
 {
     [DbContext(typeof(MuseumContext))]
-    [Migration("20250813124242_ShortDetails")]
-    partial class ShortDetails
+    [Migration("20251026203013_ArtifactUpdated")]
+    partial class ArtifactUpdated
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -37,8 +37,11 @@ namespace InteractiveHistory_Backend.Migrations
                         .IsRequired()
                         .HasColumnType("text[]");
 
-                    b.Property<int?>("BeaconId")
-                        .HasColumnType("integer");
+                    b.Property<double?>("CoordinateX")
+                        .HasColumnType("double precision");
+
+                    b.Property<double?>("CoordinateY")
+                        .HasColumnType("double precision");
 
                     b.Property<int>("Floor")
                         .HasColumnType("integer");
@@ -50,8 +53,6 @@ namespace InteractiveHistory_Backend.Migrations
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("BeaconId");
 
                     b.HasIndex("MuseumId");
 
@@ -66,6 +67,12 @@ namespace InteractiveHistory_Backend.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<double>("CoordinateX")
+                        .HasColumnType("double precision");
+
+                    b.Property<double>("CoordinateY")
+                        .HasColumnType("double precision");
+
                     b.Property<string>("Label")
                         .IsRequired()
                         .HasColumnType("text");
@@ -76,7 +83,7 @@ namespace InteractiveHistory_Backend.Migrations
                     b.Property<int>("Minor")
                         .HasColumnType("integer");
 
-                    b.Property<int?>("MuseumsId")
+                    b.Property<int>("MuseumId")
                         .HasColumnType("integer");
 
                     b.Property<int?>("PowerFromOneMeter")
@@ -91,7 +98,7 @@ namespace InteractiveHistory_Backend.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("MuseumsId");
+                    b.HasIndex("MuseumId");
 
                     b.ToTable("Beacons");
                 });
@@ -104,6 +111,22 @@ namespace InteractiveHistory_Backend.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("FloorPlan")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<double>("FloorPlanHeight")
+                        .HasColumnType("double precision");
+
+                    b.Property<double>("FloorPlanHeightSvg")
+                        .HasColumnType("double precision");
+
+                    b.Property<double>("FloorPlanWidth")
+                        .HasColumnType("double precision");
+
+                    b.Property<double>("FloorPlanWidthSvg")
+                        .HasColumnType("double precision");
+
                     b.Property<double>("Latitude")
                         .HasColumnType("double precision");
 
@@ -113,17 +136,35 @@ namespace InteractiveHistory_Backend.Migrations
                     b.PrimitiveCollection<List<string>>("MuseumImages")
                         .HasColumnType("text[]");
 
+                    b.PrimitiveCollection<List<int>>("RoomNumbers")
+                        .IsRequired()
+                        .HasColumnType("integer[]");
+
                     b.HasKey("Id");
 
                     b.ToTable("Museums");
                 });
 
+            modelBuilder.Entity("Questions", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("MuseumId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MuseumId");
+
+                    b.ToTable("Questions");
+                });
+
             modelBuilder.Entity("Artifacts", b =>
                 {
-                    b.HasOne("Beacons", "Beacon")
-                        .WithMany()
-                        .HasForeignKey("BeaconId");
-
                     b.HasOne("Museums", "Museum")
                         .WithMany("Artifacts")
                         .HasForeignKey("MuseumId");
@@ -182,7 +223,7 @@ namespace InteractiveHistory_Backend.Migrations
                                 .HasForeignKey("ArtifactsId");
                         });
 
-                    b.OwnsMany("MultiLanguage", "ShortArtifactDescription", b1 =>
+                    b.OwnsMany("LabelType", "Labels", b1 =>
                         {
                             b1.Property<int>("ArtifactsId")
                                 .HasColumnType("integer");
@@ -193,91 +234,39 @@ namespace InteractiveHistory_Backend.Migrations
 
                             NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b1.Property<int>("Id"));
 
-                            b1.Property<string>("Lang")
+                            b1.Property<string>("Label")
                                 .IsRequired()
                                 .HasColumnType("text");
 
-                            b1.Property<string>("Text")
-                                .IsRequired()
-                                .HasColumnType("text");
+                            b1.Property<double>("Weight")
+                                .HasColumnType("double precision");
 
                             b1.HasKey("ArtifactsId", "Id");
 
-                            b1.ToTable("Artifacts_ShortArtifactDescription");
+                            b1.ToTable("Artifacts_Labels");
 
                             b1.WithOwner()
                                 .HasForeignKey("ArtifactsId");
-                        });
-
-                    b.OwnsMany("Label", "Labels", b1 =>
-                        {
-                            b1.Property<int>("ArtifactsId")
-                                .HasColumnType("integer");
-
-                            b1.Property<int>("Id")
-                                .ValueGeneratedOnAdd()
-                                .HasColumnType("integer");
-
-                            NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b1.Property<int>("Id"));
-
-                            b1.HasKey("ArtifactsId", "Id");
-
-                            b1.ToTable("Label");
-
-                            b1.WithOwner()
-                                .HasForeignKey("ArtifactsId");
-
-                            b1.OwnsMany("MultiLanguage", "Texts", b2 =>
-                                {
-                                    b2.Property<int>("LabelArtifactsId")
-                                        .HasColumnType("integer");
-
-                                    b2.Property<int>("LabelId")
-                                        .HasColumnType("integer");
-
-                                    b2.Property<int>("Id")
-                                        .ValueGeneratedOnAdd()
-                                        .HasColumnType("integer");
-
-                                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b2.Property<int>("Id"));
-
-                                    b2.Property<string>("Lang")
-                                        .IsRequired()
-                                        .HasColumnType("text");
-
-                                    b2.Property<string>("Text")
-                                        .IsRequired()
-                                        .HasColumnType("text");
-
-                                    b2.HasKey("LabelArtifactsId", "LabelId", "Id");
-
-                                    b2.ToTable("Label_Texts");
-
-                                    b2.WithOwner()
-                                        .HasForeignKey("LabelArtifactsId", "LabelId");
-                                });
-
-                            b1.Navigation("Texts");
                         });
 
                     b.Navigation("ArtifactDescription");
 
                     b.Navigation("ArtifactName");
 
-                    b.Navigation("Beacon");
-
                     b.Navigation("Labels");
 
                     b.Navigation("Museum");
-
-                    b.Navigation("ShortArtifactDescription");
                 });
 
             modelBuilder.Entity("Beacons", b =>
                 {
-                    b.HasOne("Museums", null)
+                    b.HasOne("Museums", "Museum")
                         .WithMany("Beacons")
-                        .HasForeignKey("MuseumsId");
+                        .HasForeignKey("MuseumId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Museum");
                 });
 
             modelBuilder.Entity("Museums", b =>
@@ -341,11 +330,81 @@ namespace InteractiveHistory_Backend.Migrations
                     b.Navigation("MuseumName");
                 });
 
+            modelBuilder.Entity("Questions", b =>
+                {
+                    b.HasOne("Museums", "Museum")
+                        .WithMany("Questionaire")
+                        .HasForeignKey("MuseumId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsMany("LabelType", "Labels", b1 =>
+                        {
+                            b1.Property<int>("QuestionsId")
+                                .HasColumnType("integer");
+
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("integer");
+
+                            NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b1.Property<int>("Id"));
+
+                            b1.Property<string>("Label")
+                                .IsRequired()
+                                .HasColumnType("text");
+
+                            b1.Property<double>("Weight")
+                                .HasColumnType("double precision");
+
+                            b1.HasKey("QuestionsId", "Id");
+
+                            b1.ToTable("Questions_Labels");
+
+                            b1.WithOwner()
+                                .HasForeignKey("QuestionsId");
+                        });
+
+                    b.OwnsMany("MultiLanguage", "Question", b1 =>
+                        {
+                            b1.Property<int>("QuestionsId")
+                                .HasColumnType("integer");
+
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("integer");
+
+                            NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b1.Property<int>("Id"));
+
+                            b1.Property<string>("Lang")
+                                .IsRequired()
+                                .HasColumnType("text");
+
+                            b1.Property<string>("Text")
+                                .IsRequired()
+                                .HasColumnType("text");
+
+                            b1.HasKey("QuestionsId", "Id");
+
+                            b1.ToTable("Questions_Question");
+
+                            b1.WithOwner()
+                                .HasForeignKey("QuestionsId");
+                        });
+
+                    b.Navigation("Labels");
+
+                    b.Navigation("Museum");
+
+                    b.Navigation("Question");
+                });
+
             modelBuilder.Entity("Museums", b =>
                 {
                     b.Navigation("Artifacts");
 
                     b.Navigation("Beacons");
+
+                    b.Navigation("Questionaire");
                 });
 #pragma warning restore 612, 618
         }

@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var connectionString = Environment.GetEnvironmentVariable("DATABASE_URL")
+var connectionString = Environment.GetEnvironmentVariable("DatabaseURL")
                        ?? builder.Configuration.GetConnectionString("postgreDb");
 
 if (string.IsNullOrEmpty(connectionString))
@@ -20,10 +20,13 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddScoped<IArtifactRepository, ArtifactRepository>();
 builder.Services.AddScoped<IBeaconRepository, BeaconRepository>();
 builder.Services.AddScoped<IMuseumRepository, MuseumRepository>();
+builder.Services.AddScoped<IQuestionsRepository, QuestionsRepository>();
 
 builder.Services.AddScoped<IArtifactService, ArtifactService>();
 builder.Services.AddScoped<IBeaconService, BeaconService>();
 builder.Services.AddScoped<IMuseumService, MuseumService>();
+builder.Services.AddScoped<IQuestionsService, QuestionsService>();
+
 
 var app = builder.Build();
 

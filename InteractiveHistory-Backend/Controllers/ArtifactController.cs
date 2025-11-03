@@ -13,11 +13,11 @@ public class ArtifactController : Controller
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<ArtifactsDtoOut>>> GetArtifacts([FromQuery] int? museumId, [FromQuery] int? artifactId, [FromQuery] string? museumName, [FromQuery] string? artifactName, [FromQuery] int? floor, [FromQuery] int? room, [FromQuery] List<string>? labels, [FromQuery] int? beacon)
+    public async Task<ActionResult<IEnumerable<ArtifactsDtoOut>>> GetArtifacts([FromQuery] int? museumId, [FromQuery] int? artifactId, [FromQuery] string? museumName, [FromQuery] string? artifactName, [FromQuery] int? floor, [FromQuery] int? room, [FromQuery] List<string>? labels)
     {
         try
         {
-            var artifacts = await _service.GetArtifacts(museumId, artifactId, museumName, artifactName, floor, room, labels, beacon);
+            var artifacts = await _service.GetArtifacts(museumId, artifactId, museumName, artifactName, floor, room, labels);
             return Ok(artifacts);
         }
         catch (KeyNotFoundException)
@@ -27,6 +27,20 @@ public class ArtifactController : Controller
         catch (Exception ex)
         {
             return BadRequest(ex.Message);
+        }
+    }
+
+    [HttpPost("evaluate")]
+    public async Task<ActionResult<IEnumerable<ArtifactProjectionDtoOut>>> GetEvaluatedArtifacts([FromBody] ArtifactProjectionDtoIn questionaireLabels)
+    {
+        try
+        {
+            var artifacts = await _service.GetEvaluatedArtifacts(questionaireLabels);
+            return Ok(artifacts);
+        }
+        catch (ArgumentException)
+        {
+            return NoContent();
         }
     }
 
@@ -112,7 +126,7 @@ public class ArtifactController : Controller
     }
 
     [HttpPut("move-inside-museum")]
-    public async Task<ActionResult> MoveArtifactInsideMuseum([FromQuery] int artifactId, [FromQuery] int? toRoom, [FromQuery] int? toFloor, [FromBody] BeaconDto? beacon)
+    public async Task<ActionResult> MoveArtifactInsideMuseum([FromQuery] int artifactId, [FromQuery] int? toRoom, [FromQuery] int? toFloor)
     {
         if (!ModelState.IsValid)
         {
@@ -121,7 +135,7 @@ public class ArtifactController : Controller
 
         try
         {
-            await _service.MoveArtifactInsideMuseum(artifactId, toRoom, toFloor, beacon);
+            await _service.MoveArtifactInsideMuseum(artifactId, toRoom, toFloor);
             return Ok($"Artifact with {artifactId} succesfully moved!");
         }
         catch (ArgumentException argEx)
@@ -159,4 +173,4 @@ public class ArtifactController : Controller
             return NotFound(ex.Message);
         }
     }
-} 
+}
