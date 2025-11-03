@@ -195,8 +195,8 @@ public class MuseumService : IMuseumService
                 continue;
             }
 
-            var beacons = _repository.GetBeacons().Where(b => b.Id == museum.Id).ToList();
-            var artifacts = _repository.GetArtifacts().Where(a => a.Id == museum.Id).ToList();
+            var beacons = _repository.GetBeacons().Where(b => b.Museum.Id == museum.Id).ToList();
+            var artifacts = _repository.GetArtifacts().Where(a => a.Museum != null && a.Museum.Id == museum.Id).ToList();
 
             museumsToUpdate.Add(new Museums
             {
@@ -229,7 +229,7 @@ public class MuseumService : IMuseumService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error while saving the museums!");
-            throw new InvalidOperationException("Couldn\'t save the museums!");
+            throw new InvalidOperationException("Couldn\'t save the museums!\n" + ex);
         }
 
         if (wrongMuseums != "")

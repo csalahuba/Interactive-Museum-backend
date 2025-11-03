@@ -18,5 +18,7 @@ public class Artifacts
 
     public Museums? Museum { get; set; }
 
-    public Beacons? Beacon { get; set; } 
+    public int? CoordinateX { get; set; }
+
+    public int? CoordinateY { get; set; }
 }

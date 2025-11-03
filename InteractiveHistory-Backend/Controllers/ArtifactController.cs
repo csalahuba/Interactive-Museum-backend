@@ -13,11 +13,11 @@ public class ArtifactController : Controller
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<ArtifactsDtoOut>>> GetArtifacts([FromQuery] int? museumId, [FromQuery] int? artifactId, [FromQuery] string? museumName, [FromQuery] string? artifactName, [FromQuery] int? floor, [FromQuery] int? room, [FromQuery] List<string>? labels, [FromQuery] int? beacon)
+    public async Task<ActionResult<IEnumerable<ArtifactsDtoOut>>> GetArtifacts([FromQuery] int? museumId, [FromQuery] int? artifactId, [FromQuery] string? museumName, [FromQuery] string? artifactName, [FromQuery] int? floor, [FromQuery] int? room, [FromQuery] List<string>? labels)
     {
         try
         {
-            var artifacts = await _service.GetArtifacts(museumId, artifactId, museumName, artifactName, floor, room, labels, beacon);
+            var artifacts = await _service.GetArtifacts(museumId, artifactId, museumName, artifactName, floor, room, labels);
             return Ok(artifacts);
         }
         catch (KeyNotFoundException)
@@ -83,60 +83,6 @@ public class ArtifactController : Controller
         {
             var artifactsUpdated = await _service.UpdateArtifact(artifacts);
             return Ok(artifactsUpdated);
-        }
-        catch (ArgumentException argEx)
-        {
-            return BadRequest(argEx.Message);
-        }
-        catch (InvalidOperationException invOprEx)
-        {
-            return BadRequest(invOprEx.Message);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(ex.Message);
-        }
-    }
-
-    [HttpPut("move-between-museums")]
-    public async Task<ActionResult> MoveArtifactBetweenMuseums([FromQuery] int artifactId, [FromQuery] int toMuseum, [FromBody] BeaconDto? beacon)
-    {
-        if (!ModelState.IsValid)
-        {
-            return BadRequest("The beacon is invalid!");
-        }
-
-        try
-        {
-            await _service.MoveArtifactBetweenMuseums(artifactId, toMuseum, beacon);
-            return Ok($"Artifact with {artifactId} id succesfully moved to museum with {toMuseum} id!");
-        }
-        catch (ArgumentException argEx)
-        {
-            return BadRequest(argEx.Message);
-        }
-        catch (InvalidOperationException invOprEx)
-        {
-            return BadRequest(invOprEx.Message);
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(ex.Message);
-        }
-    }
-
-    [HttpPut("move-inside-museum")]
-    public async Task<ActionResult> MoveArtifactInsideMuseum([FromQuery] int artifactId, [FromQuery] int? toRoom, [FromQuery] int? toFloor, [FromBody] BeaconDto? beacon)
-    {
-        if (!ModelState.IsValid)
-        {
-            return BadRequest("The beacon is invalid!");
-        }
-
-        try
-        {
-            await _service.MoveArtifactInsideMuseum(artifactId, toRoom, toFloor, beacon);
-            return Ok($"Artifact with {artifactId} succesfully moved!");
         }
         catch (ArgumentException argEx)
         {

@@ -38,8 +38,34 @@ public class MuseumRepository : IMuseumRepository
 
     public async Task UpdateMuseums(List<Museums> museums)
     {
-        _context.Museums.UpdateRange(museums);
-        await _context.SaveChangesAsync();
+        foreach (var museum in museums)
+        {
+            var existing = await _context.Museums
+                .Include(m => m.MuseumName)
+                .Include(m => m.MuseumDescription)
+                .FirstOrDefaultAsync(m => m.Id == museum.Id);
+
+            if (existing != null)
+            {
+                _context.Entry(existing).CurrentValues.SetValues(museum);
+
+                existing.MuseumName.Clear();
+                if (museum.MuseumName != null)
+                {
+                    foreach (var name in museum.MuseumName)
+                        existing.MuseumName.Add(name);
+                }
+
+                existing.MuseumDescription.Clear();
+                if (museum.MuseumDescription != null)
+                {
+                    foreach (var desc in museum.MuseumDescription)
+                        existing.MuseumDescription.Add(desc);
+                }
+            }
+        }
+
+        await _context.SaveChangesAsync();  
     }
 
     public async Task DeleteMuseums(List<Museums> museums, List<Beacons> beacons, List<Questions> questions)
