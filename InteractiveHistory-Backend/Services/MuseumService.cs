@@ -115,7 +115,8 @@ public class MuseumService : IMuseumService
             RoomNumbers = a.RoomNumbers,
             MuseumImages = a.MuseumImages != null && a.MuseumImages.Count != 0 ? a.MuseumImages[0] : null,
             Latitude = a.Latitude,
-            Longitude = a.Longitude
+            Longitude = a.Longitude,
+            FloorPlanRotation = (double)(a.FloorPlanRotation != null ? a.FloorPlanRotation : 0)
         }).ToListAsync();
     }
 
