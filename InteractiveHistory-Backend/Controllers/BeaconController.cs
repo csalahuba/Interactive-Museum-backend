@@ -13,7 +13,7 @@ public class BeaconController : Controller
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<BeaconDto>>> GetBeacons([FromQuery] string? id, [FromQuery] int? museumId, [FromQuery] int? minor, [FromQuery] int? major, [FromQuery] string? label, [FromQuery] int? txPower, [FromQuery] int? powerFromOneMeter, [FromQuery] double? coordinateX, [FromQuery] double? coordinateY)
+    public async Task<ActionResult<IEnumerable<BeaconDto>>> GetBeacons([FromQuery] int? museumId, [FromQuery] string? id, [FromQuery] int? minor, [FromQuery] int? major, [FromQuery] string? label, [FromQuery] int? txPower, [FromQuery] int? powerFromOneMeter, [FromQuery] double? coordinateX, [FromQuery] double? coordinateY)
     {
         try
         {

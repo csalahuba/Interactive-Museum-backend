@@ -32,7 +32,7 @@ public class QuestionsService : IQuestionsService
 
     public async Task<List<QuestionaireDto>> GetQuestions(int? id, int? museumId, string? question, string? label)
     {
-        var repo = _repository.GetQuestions().AsNoTracking();
+        var repo = _repository.GetQuestions();
 
         if (repo == null || !repo.Any())
         {
@@ -70,7 +70,7 @@ public class QuestionsService : IQuestionsService
             Museum = q.Museum.Id,
             Question = q.Question,
             Labels = q.Labels
-        }).ToListAsync();
+        }).AsNoTracking().ToListAsync();
     }
 
     public async Task<List<QuestionaireDto>> AddQuestions(List<QuestionaireDto> questions)
@@ -149,7 +149,7 @@ public class QuestionsService : IQuestionsService
                 continue;
             }
 
-            var questionFromDatabase = _repository.GetQuestions().FirstOrDefault(q => q.Id == question.Id && q.Museum.Id == question.Museum);
+            var questionFromDatabase = _repository.GetQuestions().Include(m => m.Museum).FirstOrDefault(q => q.Id == question.Id && q.Museum.Id == question.Museum);
 
             if (questionFromDatabase == null)
             {
@@ -158,13 +158,13 @@ public class QuestionsService : IQuestionsService
                 continue;
             }
 
-
-
-            questionFromDatabase.Labels = question.Labels;
-            questionFromDatabase.Question = question.Question;
-
-
-            questionsToUpdate.Add(questionFromDatabase);
+            questionsToUpdate.Add(new Questions
+            {
+                Id = questionFromDatabase.Id,
+                Museum = questionFromDatabase.Museum,
+                Question = question.Question ?? new List<MultiLanguage>(),
+                Labels = question.Labels ?? new List<LabelType>()
+            });
         }
 
         if (questionsToUpdate == null || !questionsToUpdate.Any())

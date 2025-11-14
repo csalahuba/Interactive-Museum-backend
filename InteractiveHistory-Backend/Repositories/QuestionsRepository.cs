@@ -28,7 +28,33 @@ public class QuestionsRepository : IQuestionsRepository
 
     public async Task UpdateQuestions(List<Questions> questions)
     {
-        _context.Questions.UpdateRange(questions);
+        foreach (var question in questions)
+        {
+            var existing = await _context.Questions
+                .Include(q => q.Question)
+                .Include(q => q.Labels)
+                .Include(q => q.Museum)
+                .FirstOrDefaultAsync(q => q.Id == question.Id);
+
+            if (existing != null)
+            {
+                _context.Entry(existing).CurrentValues.SetValues(question);
+
+                existing.Question.Clear();
+                if (question.Question != null)
+                {
+                    foreach (var ques in question.Question)
+                        existing.Question.Add(ques);
+                }
+
+                existing.Labels.Clear();
+                if (question.Labels != null)
+                {
+                    foreach (var lbl in question.Labels)
+                        existing.Labels.Add(lbl);
+                }
+            }
+        }
         await _context.SaveChangesAsync();
     }
 

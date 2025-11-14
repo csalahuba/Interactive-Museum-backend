@@ -7,7 +7,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace InteractiveHistory_Backend.Migrations
 {
     /// <inheritdoc />
-    public partial class questionaire : Migration
+    public partial class Initial : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -26,11 +26,36 @@ namespace InteractiveHistory_Backend.Migrations
                     FloorPlanWidth = table.Column<double>(type: "double precision", nullable: false),
                     FloorPlanHeight = table.Column<double>(type: "double precision", nullable: false),
                     FloorPlanWidthSvg = table.Column<double>(type: "double precision", nullable: false),
-                    FloorPlanHeightSvg = table.Column<double>(type: "double precision", nullable: false)
+                    FloorPlanHeightSvg = table.Column<double>(type: "double precision", nullable: false),
+                    FloorPlanRotation = table.Column<double>(type: "double precision", nullable: true),
+                    isInteractive = table.Column<bool>(type: "boolean", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Museums", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Artifacts",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    Floor = table.Column<int>(type: "integer", nullable: false),
+                    Room = table.Column<int>(type: "integer", nullable: false),
+                    ArtifactImages = table.Column<List<string>>(type: "text[]", nullable: false),
+                    MuseumId = table.Column<int>(type: "integer", nullable: true),
+                    CoordinateX = table.Column<double>(type: "double precision", nullable: true),
+                    CoordinateY = table.Column<double>(type: "double precision", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Artifacts", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_Artifacts_Museums_MuseumId",
+                        column: x => x.MuseumId,
+                        principalTable: "Museums",
+                        principalColumn: "Id");
                 });
 
             migrationBuilder.CreateTable(
@@ -122,75 +147,6 @@ namespace InteractiveHistory_Backend.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Artifacts",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "integer", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    Floor = table.Column<int>(type: "integer", nullable: false),
-                    Room = table.Column<int>(type: "integer", nullable: false),
-                    ArtifactImages = table.Column<List<string>>(type: "text[]", nullable: false),
-                    MuseumId = table.Column<int>(type: "integer", nullable: true),
-                    BeaconId = table.Column<int>(type: "integer", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Artifacts", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_Artifacts_Beacons_BeaconId",
-                        column: x => x.BeaconId,
-                        principalTable: "Beacons",
-                        principalColumn: "Id");
-                    table.ForeignKey(
-                        name: "FK_Artifacts_Museums_MuseumId",
-                        column: x => x.MuseumId,
-                        principalTable: "Museums",
-                        principalColumn: "Id");
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Questions_Labels",
-                columns: table => new
-                {
-                    QuestionsId = table.Column<int>(type: "integer", nullable: false),
-                    Id = table.Column<int>(type: "integer", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    Label = table.Column<string>(type: "text", nullable: false),
-                    Weight = table.Column<double>(type: "double precision", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Questions_Labels", x => new { x.QuestionsId, x.Id });
-                    table.ForeignKey(
-                        name: "FK_Questions_Labels_Questions_QuestionsId",
-                        column: x => x.QuestionsId,
-                        principalTable: "Questions",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "Questions_Question",
-                columns: table => new
-                {
-                    QuestionsId = table.Column<int>(type: "integer", nullable: false),
-                    Id = table.Column<int>(type: "integer", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    Lang = table.Column<string>(type: "text", nullable: false),
-                    Text = table.Column<string>(type: "text", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Questions_Question", x => new { x.QuestionsId, x.Id });
-                    table.ForeignKey(
-                        name: "FK_Questions_Question_Questions_QuestionsId",
-                        column: x => x.QuestionsId,
-                        principalTable: "Questions",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "Artifacts_ArtifactDescription",
                 columns: table => new
                 {
@@ -254,10 +210,31 @@ namespace InteractiveHistory_Backend.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Artifacts_ShortArtifactDescription",
+                name: "Questions_Labels",
                 columns: table => new
                 {
-                    ArtifactsId = table.Column<int>(type: "integer", nullable: false),
+                    QuestionsId = table.Column<int>(type: "integer", nullable: false),
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    Label = table.Column<string>(type: "text", nullable: false),
+                    Weight = table.Column<double>(type: "double precision", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Questions_Labels", x => new { x.QuestionsId, x.Id });
+                    table.ForeignKey(
+                        name: "FK_Questions_Labels_Questions_QuestionsId",
+                        column: x => x.QuestionsId,
+                        principalTable: "Questions",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Questions_Question",
+                columns: table => new
+                {
+                    QuestionsId = table.Column<int>(type: "integer", nullable: false),
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     Lang = table.Column<string>(type: "text", nullable: false),
@@ -265,19 +242,14 @@ namespace InteractiveHistory_Backend.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Artifacts_ShortArtifactDescription", x => new { x.ArtifactsId, x.Id });
+                    table.PrimaryKey("PK_Questions_Question", x => new { x.QuestionsId, x.Id });
                     table.ForeignKey(
-                        name: "FK_Artifacts_ShortArtifactDescription_Artifacts_ArtifactsId",
-                        column: x => x.ArtifactsId,
-                        principalTable: "Artifacts",
+                        name: "FK_Questions_Question_Questions_QuestionsId",
+                        column: x => x.QuestionsId,
+                        principalTable: "Questions",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Artifacts_BeaconId",
-                table: "Artifacts",
-                column: "BeaconId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Artifacts_MuseumId",
@@ -308,7 +280,7 @@ namespace InteractiveHistory_Backend.Migrations
                 name: "Artifacts_Labels");
 
             migrationBuilder.DropTable(
-                name: "Artifacts_ShortArtifactDescription");
+                name: "Beacons");
 
             migrationBuilder.DropTable(
                 name: "Museums_MuseumDescription");
@@ -327,9 +299,6 @@ namespace InteractiveHistory_Backend.Migrations
 
             migrationBuilder.DropTable(
                 name: "Questions");
-
-            migrationBuilder.DropTable(
-                name: "Beacons");
 
             migrationBuilder.DropTable(
                 name: "Museums");

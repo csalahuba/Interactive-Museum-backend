@@ -4,7 +4,5 @@ public interface IArtifactService
     Task<List<ArtifactProjectionDtoOut>> GetEvaluatedArtifacts(ArtifactProjectionDtoIn questionaireWeights);
     Task<List<ArtifactsDtoOut>> AddArtifact(List<ArtifactsDtoIn> artifacts);
     Task<List<ArtifactsDtoOut>> UpdateArtifact(List<ArtifactsDtoIn> artifacts);
-    Task MoveArtifactBetweenMuseums(int artifactId, int toMuseum, BeaconDto? beacon);
-    Task MoveArtifactInsideMuseum(int artifactId, int? toRoom, int? toFloor);
     Task DeleteArtifact(List<int> artifactIds);
 }
