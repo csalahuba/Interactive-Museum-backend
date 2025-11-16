@@ -14,7 +14,7 @@ public class BeaconRepository : IBeaconRepository
     {
         return _context.Beacons;
     }
-    
+
     public IQueryable<Artifacts> GetArtifacts()
     {
         return _context.Artifacts;
@@ -27,7 +27,6 @@ public class BeaconRepository : IBeaconRepository
 
     public async Task AddBeacons(List<Beacons> beacons)
     {
-        _context.Beacons.AddRange(beacons);
         await _context.SaveChangesAsync();
     }
 
@@ -49,7 +48,6 @@ public class BeaconRepository : IBeaconRepository
 
     public async Task DeleteBeacons(List<Beacons> beacons)
     {
-        _context.Beacons.RemoveRange(beacons);
         await _context.SaveChangesAsync();
     }
 }

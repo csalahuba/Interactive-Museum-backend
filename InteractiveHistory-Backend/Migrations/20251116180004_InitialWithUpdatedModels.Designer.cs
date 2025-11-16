@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace InteractiveHistory_Backend.Migrations
 {
     [DbContext(typeof(MuseumContext))]
-    [Migration("20251111214829_Initial")]
-    partial class Initial
+    [Migration("20251116180004_InitialWithUpdatedModels")]
+    partial class InitialWithUpdatedModels
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -86,11 +86,8 @@ namespace InteractiveHistory_Backend.Migrations
                     b.Property<int>("MuseumId")
                         .HasColumnType("integer");
 
-                    b.Property<int?>("PowerFromOneMeter")
-                        .HasColumnType("integer");
-
-                    b.Property<int?>("TxPower")
-                        .HasColumnType("integer");
+                    b.Property<double>("RoomNr")
+                        .HasColumnType("double precision");
 
                     b.Property<string>("UUID")
                         .IsRequired()
@@ -111,9 +108,9 @@ namespace InteractiveHistory_Backend.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("FloorPlan")
+                    b.PrimitiveCollection<List<string>>("FloorPlan")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasColumnType("text[]");
 
                     b.Property<double>("FloorPlanHeight")
                         .HasColumnType("double precision");
@@ -139,9 +136,8 @@ namespace InteractiveHistory_Backend.Migrations
                     b.PrimitiveCollection<List<string>>("MuseumImages")
                         .HasColumnType("text[]");
 
-                    b.PrimitiveCollection<List<int>>("RoomNumbers")
-                        .IsRequired()
-                        .HasColumnType("integer[]");
+                    b.Property<int>("NrOfFloors")
+                        .HasColumnType("integer");
 
                     b.Property<bool>("isInteractive")
                         .HasColumnType("boolean");
@@ -277,6 +273,31 @@ namespace InteractiveHistory_Backend.Migrations
 
             modelBuilder.Entity("Museums", b =>
                 {
+                    b.OwnsMany("FloorOfRooms", "RoomNumbers", b1 =>
+                        {
+                            b1.Property<int>("MuseumsId")
+                                .HasColumnType("integer");
+
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("integer");
+
+                            NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b1.Property<int>("Id"));
+
+                            b1.Property<int>("Floor")
+                                .HasColumnType("integer");
+
+                            b1.Property<int>("Room")
+                                .HasColumnType("integer");
+
+                            b1.HasKey("MuseumsId", "Id");
+
+                            b1.ToTable("FloorOfRooms");
+
+                            b1.WithOwner()
+                                .HasForeignKey("MuseumsId");
+                        });
+
                     b.OwnsMany("MultiLanguage", "MuseumDescription", b1 =>
                         {
                             b1.Property<int>("MuseumsId")
@@ -334,6 +355,8 @@ namespace InteractiveHistory_Backend.Migrations
                     b.Navigation("MuseumDescription");
 
                     b.Navigation("MuseumName");
+
+                    b.Navigation("RoomNumbers");
                 });
 
             modelBuilder.Entity("Questions", b =>

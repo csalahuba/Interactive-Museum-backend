@@ -1,4 +1,6 @@
-public class MuseumsDtoOut
+using System.ComponentModel.DataAnnotations;
+
+public class MuseumsDto
 {
     public int Id { get; set; }
 
@@ -8,18 +10,26 @@ public class MuseumsDtoOut
 
     public List<string>? MuseumImages { get; set; }
 
+    public required List<FloorOfRooms> RoomNumbers { get; set; }
+
+    public required int NrOfFloors { get; set; }
+
     public required double Latitude { get; set; }
 
     public required double Longitude { get; set; }
 
-    public required string FloorPlan { get; set; }
+    public required List<string> FloorPlan { get; set; }
 
+    [Range(0, double.MaxValue)]
     public required double FloorPlanWidth { get; set; }
 
+    [Range(0, double.MaxValue)]
     public required double FloorPlanHeight { get; set; }
 
+    [Range(0, double.MaxValue)]
     public required double FloorPlanWidthSvg { get; set; }
 
+    [Range(0, double.MaxValue)]
     public required double FloorPlanHeightSvg { get; set; }
 
     public required double FloorPlanRotation { get; set; }

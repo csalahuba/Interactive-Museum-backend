@@ -12,13 +12,13 @@ public class ArtifactService : IArtifactService
         _logger = logger;
     }
 
-    private static List<ArtifactsDtoOut> parseToArtifactDtoOut(List<Artifacts> artifacts)
+    private static List<ArtifactsDto> parseToArtifactDtoOut(List<Artifacts> artifacts)
     {
-        var artifactDto = new List<ArtifactsDtoOut>();
+        var artifactDto = new List<ArtifactsDto>();
 
         foreach (var artifact in artifacts)
         {
-            artifactDto.Add(new ArtifactsDtoOut
+            artifactDto.Add(new ArtifactsDto
             {
                 Id = artifact.Id,
                 Floor = artifact.Floor,
@@ -36,7 +36,7 @@ public class ArtifactService : IArtifactService
         return artifactDto;
     }
 
-    public async Task<List<ArtifactsDtoOut>> GetArtifacts(int? museumId, int? artifactId, string? museumName, string? artifactName, int? floor, int? room, List<string>? labels)
+    public async Task<List<ArtifactsDto>> GetArtifacts(int? museumId, int? artifactId, string? museumName, string? artifactName, int? floor, int? room, List<string>? labels)
     {
         var repo = _repository.GetArtifacts();
 
@@ -85,7 +85,7 @@ public class ArtifactService : IArtifactService
             throw new KeyNotFoundException("Can\'t find any artifact!");
         }
 
-        return await repo.Select(a => new ArtifactsDtoOut
+        return await repo.Select(a => new ArtifactsDto
         {
             Id = a.Id,
             Floor = a.Floor,
@@ -100,10 +100,10 @@ public class ArtifactService : IArtifactService
         }).AsNoTracking().ToListAsync();
     }
 
-    public async Task<List<ArtifactProjectionDtoOut>> GetEvaluatedArtifacts(ArtifactProjectionDtoIn questionaireWeights)
+    public async Task<List<ArtifactValuationDtoOut>> GetEvaluatedArtifacts(ArtifactValuationDtoIn questionaireWeights)
     {
         var artifacts = await _repository.GetArtifacts().Where(a => a.Museum != null && a.Museum.Id == questionaireWeights.museumId).ToListAsync();
-        var evaluatedArtifacts = new List<ArtifactProjectionDtoOut>();
+        var evaluatedArtifacts = new List<ArtifactValuationDtoOut>();
 
         foreach (var artifact in artifacts)
         {
@@ -129,10 +129,9 @@ public class ArtifactService : IArtifactService
                 }
             }
 
-            evaluatedArtifacts.Add(new ArtifactProjectionDtoOut
+            evaluatedArtifacts.Add(new ArtifactValuationDtoOut
             {
                 ArtifactId = artifact.Id,
-                ArtifactName = artifact.ArtifactName,
                 Weight = totalWeight
             });
         }
@@ -146,7 +145,7 @@ public class ArtifactService : IArtifactService
     }
 
 
-    public async Task<List<ArtifactsDtoOut>> AddArtifact(List<ArtifactsDtoIn> artifacts)
+    public async Task<List<ArtifactsDto>> AddArtifact(List<ArtifactsDto> artifacts)
     {
         var artifactsToAdd = new List<Artifacts>();
         string wrongArtifacts = "";
@@ -216,7 +215,7 @@ public class ArtifactService : IArtifactService
         return parseToArtifactDtoOut(artifactsToAdd);
     }
 
-    public async Task<List<ArtifactsDtoOut>> UpdateArtifact(List<ArtifactsDtoIn> artifacts)
+    public async Task<List<ArtifactsDto>> UpdateArtifact(List<ArtifactsDto> artifacts)
     {
         var artifactsToUpdate = new List<Artifacts>();
         string wrongArtifacts = "";

@@ -27,7 +27,6 @@ public class ArtifactRepository : IArtifactRepository
 
     public async Task AddArtifacts(List<Artifacts> artifacts)
     {
-        _context.Artifacts.AddRange(artifacts);
         await _context.SaveChangesAsync();
     }
 
@@ -76,7 +75,6 @@ public class ArtifactRepository : IArtifactRepository
 
     public async Task DeleteArtifacts(List<Artifacts> artifacts)
     {
-        _context.Artifacts.RemoveRange(artifacts);
         await _context.SaveChangesAsync();
     }
 }

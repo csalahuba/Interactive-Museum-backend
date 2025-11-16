@@ -11,19 +11,20 @@ public class MuseumService : IMuseumService
         _logger = logger;
     }
 
-    private static List<MuseumsDtoIn> parseToMuseumDtoOut(List<Museums> museums)
+    private static List<MuseumsDto> parseToMuseumDtoOut(List<Museums> museums)
     {
-        var museumDtos = new List<MuseumsDtoIn>();
+        var museumDtos = new List<MuseumsDto>();
 
         foreach (var museum in museums)
         {
-            museumDtos.Add(new MuseumsDtoIn
+            museumDtos.Add(new MuseumsDto
             {
                 Id = museum.Id,
                 MuseumName = museum.MuseumName,
                 MuseumDescription = museum.MuseumDescription,
                 MuseumImages = museum.MuseumImages,
                 RoomNumbers = museum.RoomNumbers,
+                NrOfFloors = museum.NrOfFloors,
                 Latitude = museum.Latitude,
                 Longitude = museum.Longitude,
                 FloorPlan = museum.FloorPlan,
@@ -39,7 +40,7 @@ public class MuseumService : IMuseumService
         return museumDtos;
     }
 
-    public async Task<List<MuseumsDtoIn>> GetMuseums(int? id)
+    public async Task<List<MuseumsDto>> GetMuseums(int? id)
     {
         var repo = _repository.GetMuseums();
 
@@ -58,13 +59,14 @@ public class MuseumService : IMuseumService
             throw new KeyNotFoundException("Can\'t find any museum!");
         }
 
-        return await repo.Select(a => new MuseumsDtoIn
+        return await repo.Select(a => new MuseumsDto
         {
             Id = a.Id,
             MuseumName = a.MuseumName,
             MuseumDescription = a.MuseumDescription,
             MuseumImages = a.MuseumImages,
             RoomNumbers = a.RoomNumbers,
+            NrOfFloors = a.NrOfFloors,
             Latitude = a.Latitude,
             Longitude = a.Longitude,
             FloorPlan = a.FloorPlan,
@@ -122,7 +124,7 @@ public class MuseumService : IMuseumService
         }).ToListAsync();
     }
 
-    public async Task<List<MuseumsDtoIn>> AddMuseums(List<MuseumsDtoIn> museums)
+    public async Task<List<MuseumsDto>> AddMuseums(List<MuseumsDto> museums)
     {
         var museumsToAdd = new List<Museums>();
         var wrongMuseums = "";
@@ -150,6 +152,7 @@ public class MuseumService : IMuseumService
                 MuseumDescription = museum.MuseumDescription,
                 MuseumImages = museum.MuseumImages,
                 RoomNumbers = museum.RoomNumbers,
+                NrOfFloors = museum.NrOfFloors,
                 Latitude = museum.Latitude,
                 Longitude = museum.Longitude,
                 Beacons = new List<Beacons>(),
@@ -188,7 +191,7 @@ public class MuseumService : IMuseumService
         return parseToMuseumDtoOut(museumsToAdd);
     }
 
-    public async Task<List<MuseumsDtoIn>> UpdateMuseums(List<MuseumsDtoIn> museums)
+    public async Task<List<MuseumsDto>> UpdateMuseums(List<MuseumsDto> museums)
     {
         var museumsToUpdate = new List<Museums>();
         var wrongMuseums = "";
@@ -212,6 +215,7 @@ public class MuseumService : IMuseumService
                 MuseumDescription = museum.MuseumDescription,
                 MuseumImages = museum.MuseumImages,
                 RoomNumbers = museum.RoomNumbers,
+                NrOfFloors = museum.NrOfFloors,
                 Latitude = museum.Latitude,
                 Longitude = museum.Longitude,
                 Beacons = beacons,

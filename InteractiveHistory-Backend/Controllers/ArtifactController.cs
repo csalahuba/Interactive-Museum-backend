@@ -13,7 +13,7 @@ public class ArtifactController : Controller
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<ArtifactsDtoOut>>> GetArtifacts([FromQuery] int? museumId, [FromQuery] int? artifactId, [FromQuery] string? museumName, [FromQuery] string? artifactName, [FromQuery] int? floor, [FromQuery] int? room, [FromQuery] List<string>? labels)
+    public async Task<ActionResult<IEnumerable<ArtifactsDto>>> GetArtifacts([FromQuery] int? museumId, [FromQuery] int? artifactId, [FromQuery] string? museumName, [FromQuery] string? artifactName, [FromQuery] int? floor, [FromQuery] int? room, [FromQuery] List<string>? labels)
     {
         try
         {
@@ -31,7 +31,7 @@ public class ArtifactController : Controller
     }
 
     [HttpPost("evaluate")]
-    public async Task<ActionResult<IEnumerable<ArtifactProjectionDtoOut>>> GetEvaluatedArtifacts([FromBody] ArtifactProjectionDtoIn questionaireLabels)
+    public async Task<ActionResult<IEnumerable<ArtifactValuationDtoOut>>> GetEvaluatedArtifacts([FromBody] ArtifactValuationDtoIn questionaireLabels)
     {
         try
         {
@@ -45,7 +45,7 @@ public class ArtifactController : Controller
     }
 
     [HttpPost]
-    public async Task<ActionResult<IEnumerable<ArtifactsDtoOut>>> AddArtifacts([FromBody] List<ArtifactsDtoIn> artifacts)
+    public async Task<ActionResult<IEnumerable<ArtifactsDto>>> AddArtifacts([FromBody] List<ArtifactsDto> artifacts)
     {
         if (!ModelState.IsValid)
         {
@@ -72,7 +72,7 @@ public class ArtifactController : Controller
     }
 
     [HttpPut]
-    public async Task<ActionResult<IEnumerable<ArtifactsDtoOut>>> UpdateArtifacts([FromBody] List<ArtifactsDtoIn> artifacts)
+    public async Task<ActionResult<IEnumerable<ArtifactsDto>>> UpdateArtifacts([FromBody] List<ArtifactsDto> artifacts)
     {
         if (!ModelState.IsValid)
         {

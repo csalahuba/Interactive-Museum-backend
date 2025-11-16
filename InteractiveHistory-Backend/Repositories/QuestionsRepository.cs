@@ -22,7 +22,6 @@ public class QuestionsRepository : IQuestionsRepository
 
     public async Task AddQuestions(List<Questions> questions)
     {
-        _context.Questions.AddRange(questions);
         await _context.SaveChangesAsync();
     }
 
@@ -60,7 +59,6 @@ public class QuestionsRepository : IQuestionsRepository
 
     public async Task DeleteQuestions(List<Questions> questions)
     {
-        _context.Questions.RemoveRange(questions);
         await _context.SaveChangesAsync();
     }
 }

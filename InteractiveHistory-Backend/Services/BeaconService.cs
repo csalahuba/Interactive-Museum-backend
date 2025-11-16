@@ -23,20 +23,19 @@ public class BeaconService : IBeaconService
                 Id = beacon.Id,
                 Museum = beacon.Museum.Id,
                 UUID = beacon.UUID,
-                Minor = beacon.Minor,
-                Major = beacon.Major,
-                TxPower = beacon.TxPower,
-                PowerFromOneMeter = beacon.PowerFromOneMeter,
+                Minor = (uint)beacon.Minor,
+                Major = (uint)beacon.Major,
                 Label = beacon.Label,
                 CoordinateX = beacon.CoordinateX,
-                CoordinateY = beacon.CoordinateY
+                CoordinateY = beacon.CoordinateY,
+                RoomNr = beacon.RoomNr
             });
         }
 
         return beaconDto;
     }
 
-    public async Task<List<BeaconDto>> GetBeacons(string? id, int? museumId, int? minor, int? major, string? label, int? txPower, int? powerFromOneMeter, double? coordinateX, double? coordinateY)
+    public async Task<List<BeaconDto>> GetBeacons(string? id, int? museumId, int? minor, int? major, string? label, double? roomNr, double? coordinateX, double? coordinateY)
     {
         var repo = _repository.GetBeacons();
 
@@ -70,14 +69,19 @@ public class BeaconService : IBeaconService
             repo = repo.Where(b => b.Label == label);
         }
 
-        if (txPower != null)
+        if (roomNr != null)
         {
-            repo = repo.Where(b => b.TxPower == txPower);
+            repo = repo.Where(b => b.RoomNr == roomNr);
         }
 
-        if (powerFromOneMeter != null)
+        if (coordinateX != null)
         {
-            repo = repo.Where(b => b.PowerFromOneMeter == powerFromOneMeter);
+            repo = repo.Where(b => b.CoordinateX == coordinateX);
+        }
+
+        if (coordinateY != null)
+        {
+            repo = repo.Where(b => b.CoordinateY == coordinateY);
         }
 
         if (repo == null || !repo.Any())
@@ -90,13 +94,12 @@ public class BeaconService : IBeaconService
             Id = b.Id,
             UUID = b.UUID,
             Museum = b.Museum.Id,
-            Minor = b.Minor,
-            Major = b.Major,
+            Minor = (uint)b.Minor,
+            Major = (uint)b.Major,
             Label = b.Label,
-            TxPower = b.TxPower,
-            PowerFromOneMeter = b.TxPower,
             CoordinateX = b.CoordinateX,
-            CoordinateY = b.CoordinateY
+            CoordinateY = b.CoordinateY,
+            RoomNr = b.RoomNr
         }).ToListAsync();
     }
 
@@ -134,13 +137,12 @@ public class BeaconService : IBeaconService
                 Id = beacon.Id,
                 UUID = beacon.UUID,
                 Museum = museum,
-                Minor = beacon.Minor,
-                Major = beacon.Major,
+                Minor = (int)beacon.Minor,
+                Major = (int)beacon.Major,
                 Label = beacon.Label,
-                TxPower = beacon.TxPower,
-                PowerFromOneMeter = beacon.PowerFromOneMeter,
                 CoordinateX = beacon.CoordinateX,
-                CoordinateY = beacon.CoordinateY
+                CoordinateY = beacon.CoordinateY,
+                RoomNr = beacon.RoomNr
             });
         }
 
@@ -198,10 +200,9 @@ public class BeaconService : IBeaconService
                 Minor = beaconFromDatabase.Minor,
                 Major = beaconFromDatabase.Major,
                 Label = beacon.Label,
-                TxPower = beacon.TxPower,
-                PowerFromOneMeter = beacon.PowerFromOneMeter,
                 CoordinateX = beacon.CoordinateX,
-                CoordinateY = beacon.CoordinateY
+                CoordinateY = beacon.CoordinateY,
+                RoomNr = beacon.RoomNr
             });
         }
 

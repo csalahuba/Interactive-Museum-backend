@@ -13,13 +13,11 @@ public class Beacons
 
     public required int Minor { get; set; }
 
-    public int? TxPower { get; set; }
-
-    public int? PowerFromOneMeter { get; set; }
-
     public required string Label { get; set; }
 
     public required double CoordinateX { get; set; }
 
     public required double CoordinateY { get; set; }
+
+    public required double RoomNr { get; set; }
 }

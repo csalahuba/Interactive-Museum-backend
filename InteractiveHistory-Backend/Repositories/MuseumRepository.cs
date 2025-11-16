@@ -19,7 +19,7 @@ public class MuseumRepository : IMuseumRepository
     {
         return _context.Beacons;
     }
-    
+
     public IQueryable<Artifacts> GetArtifacts()
     {
         return _context.Artifacts;
@@ -32,7 +32,6 @@ public class MuseumRepository : IMuseumRepository
 
     public async Task AddMuseums(List<Museums> museums)
     {
-        _context.Museums.AddRange(museums);
         await _context.SaveChangesAsync();
     }
 
@@ -65,22 +64,19 @@ public class MuseumRepository : IMuseumRepository
             }
         }
 
-        await _context.SaveChangesAsync();  
+        await _context.SaveChangesAsync();
     }
 
     public async Task DeleteMuseums(List<Museums> museums, List<Beacons> beacons, List<Questions> questions)
     {
         if (beacons.Any())
         {
-            _context.Beacons.RemoveRange(beacons);
         }
-        
+
         if (questions.Any())
         {
             _context.Questions.RemoveRange(questions);
         }
-
-        _context.Museums.RemoveRange(museums);
 
         await _context.SaveChangesAsync();
     }
