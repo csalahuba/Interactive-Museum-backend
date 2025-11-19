@@ -12,11 +12,7 @@ public class MuseumRepository : IMuseumRepository
 
     public IQueryable<Museums> GetMuseums()
     {
-        return _context.Museums
-            .Include(m => m.MuseumName)
-            .Include(m => m.MuseumDescription)
-            .Include(m => m.RoomNumbers)
-            .Include(m => m.Beacons);
+        return _context.Museums;
     }
 
     public IQueryable<Beacons> GetBeacons()
