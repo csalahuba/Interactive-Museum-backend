@@ -12,7 +12,11 @@ public class MuseumRepository : IMuseumRepository
 
     public IQueryable<Museums> GetMuseums()
     {
-        return _context.Museums;
+        return _context.Museums
+            .Include(m => m.MuseumName)
+            .Include(m => m.MuseumDescription)
+            .Include(m => m.RoomNumbers)
+            .Include(m => m.Beacons);
     }
 
     public IQueryable<Beacons> GetBeacons()
@@ -32,6 +36,11 @@ public class MuseumRepository : IMuseumRepository
 
     public async Task AddMuseums(List<Museums> museums)
     {
+        foreach (var museum in museums)
+        {
+            _context.Museums.Add(museum);
+        }
+
         await _context.SaveChangesAsync();
     }
 
@@ -42,6 +51,7 @@ public class MuseumRepository : IMuseumRepository
             var existing = await _context.Museums
                 .Include(m => m.MuseumName)
                 .Include(m => m.MuseumDescription)
+                .Include(m => m.RoomNumbers)
                 .FirstOrDefaultAsync(m => m.Id == museum.Id);
 
             if (existing != null)
@@ -61,6 +71,20 @@ public class MuseumRepository : IMuseumRepository
                     foreach (var desc in museum.MuseumDescription)
                         existing.MuseumDescription.Add(desc);
                 }
+
+                existing.FloorPlan.Clear();
+                if (museum.FloorPlan != null)
+                {
+                    foreach (var fp in museum.FloorPlan)
+                        existing.FloorPlan.Add(fp);
+                }
+
+                existing.RoomNumbers.Clear();
+                if (museum.RoomNumbers != null)
+                {
+                    foreach (var room in museum.RoomNumbers)
+                        existing.RoomNumbers.Add(room);
+                }
             }
         }
 
@@ -69,13 +93,19 @@ public class MuseumRepository : IMuseumRepository
 
     public async Task DeleteMuseums(List<Museums> museums, List<Beacons> beacons, List<Questions> questions)
     {
-        if (beacons.Any())
+        foreach (var beacon in beacons)
         {
+            _context.Beacons.Remove(beacon);
         }
 
-        if (questions.Any())
+        foreach (var question in questions)
         {
-            _context.Questions.RemoveRange(questions);
+            _context.Questions.Remove(question);
+        }
+
+        foreach (var museum in museums)
+        {
+            _context.Museums.Remove(museum);
         }
 
         await _context.SaveChangesAsync();
