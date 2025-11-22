@@ -27,6 +27,10 @@ public class BeaconRepository : IBeaconRepository
 
     public async Task AddBeacons(List<Beacons> beacons)
     {
+        foreach (var beacon in beacons)
+        {
+            _context.Beacons.Add(beacon);
+        }
         await _context.SaveChangesAsync();
     }
 
@@ -48,6 +52,10 @@ public class BeaconRepository : IBeaconRepository
 
     public async Task DeleteBeacons(List<Beacons> beacons)
     {
+        foreach (var beacon in beacons)
+        {
+            _context.Beacons.Remove(beacon);
+        }
         await _context.SaveChangesAsync();
     }
 }

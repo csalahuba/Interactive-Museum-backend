@@ -24,13 +24,13 @@ public class Museums
 
     public required List<string> FloorPlan { get; set; }
 
-    public required double FloorPlanWidth { get; set; }
+    public required List<double> FloorPlanWidth { get; set; }
 
-    public required double FloorPlanHeight { get; set; }
+    public required List<double> FloorPlanHeight { get; set; }
 
-    public required double FloorPlanWidthSvg { get; set; }
+    public required List<double> FloorPlanWidthSvg { get; set; }
 
-    public required double FloorPlanHeightSvg { get; set; }
+    public required List<double> FloorPlanHeightSvg { get; set; }
 
     public double? FloorPlanRotation { get; set; }
 

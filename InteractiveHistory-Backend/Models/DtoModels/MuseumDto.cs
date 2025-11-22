@@ -20,17 +20,13 @@ public class MuseumsDto
 
     public required List<string> FloorPlan { get; set; }
 
-    [Range(0, double.MaxValue)]
-    public required double FloorPlanWidth { get; set; }
+    public required List<double> FloorPlanWidth { get; set; }
 
-    [Range(0, double.MaxValue)]
-    public required double FloorPlanHeight { get; set; }
+    public required List<double> FloorPlanHeight { get; set; }
 
-    [Range(0, double.MaxValue)]
-    public required double FloorPlanWidthSvg { get; set; }
+    public required List<double> FloorPlanWidthSvg { get; set; }
 
-    [Range(0, double.MaxValue)]
-    public required double FloorPlanHeightSvg { get; set; }
+    public required List<double> FloorPlanHeightSvg { get; set; }
 
     public required double FloorPlanRotation { get; set; }
 

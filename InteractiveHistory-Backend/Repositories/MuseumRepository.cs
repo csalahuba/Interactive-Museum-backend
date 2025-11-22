@@ -32,11 +32,6 @@ public class MuseumRepository : IMuseumRepository
 
     public async Task AddMuseums(List<Museums> museums)
     {
-        foreach (var museum in museums)
-        {
-            _context.Museums.Add(museum);
-        }
-
         await _context.SaveChangesAsync();
     }
 
@@ -47,7 +42,6 @@ public class MuseumRepository : IMuseumRepository
             var existing = await _context.Museums
                 .Include(m => m.MuseumName)
                 .Include(m => m.MuseumDescription)
-                .Include(m => m.RoomNumbers)
                 .FirstOrDefaultAsync(m => m.Id == museum.Id);
 
             if (existing != null)
@@ -68,19 +62,7 @@ public class MuseumRepository : IMuseumRepository
                         existing.MuseumDescription.Add(desc);
                 }
 
-                existing.FloorPlan.Clear();
-                if (museum.FloorPlan != null)
-                {
-                    foreach (var fp in museum.FloorPlan)
-                        existing.FloorPlan.Add(fp);
-                }
-
-                existing.RoomNumbers.Clear();
-                if (museum.RoomNumbers != null)
-                {
-                    foreach (var room in museum.RoomNumbers)
-                        existing.RoomNumbers.Add(room);
-                }
+                existing.RoomNumbers = museum.RoomNumbers?.ToList() ?? new List<FloorOfRooms>();
             }
         }
 
@@ -89,19 +71,16 @@ public class MuseumRepository : IMuseumRepository
 
     public async Task DeleteMuseums(List<Museums> museums, List<Beacons> beacons, List<Questions> questions)
     {
-        foreach (var beacon in beacons)
+        if (beacons.Any())
         {
-            _context.Beacons.Remove(beacon);
         }
 
-        foreach (var question in questions)
+        if (questions.Any())
         {
-            _context.Questions.Remove(question);
-        }
-
-        foreach (var museum in museums)
-        {
-            _context.Museums.Remove(museum);
+            foreach (var question in questions)
+            {
+                _context.Questions.Remove(question);
+            }
         }
 
         await _context.SaveChangesAsync();
