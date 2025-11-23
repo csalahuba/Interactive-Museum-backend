@@ -15,7 +15,7 @@ public class Artifacts
     public required List<LabelType> Labels { get; set; }
     public Museums? Museum { get; set; }
 
-    public Double? CoordinateX { get; set; }
+    public double? CoordinateX { get; set; }
 
-    public Double? CoordinateY { get; set; }
+    public double? CoordinateY { get; set; }
 }
