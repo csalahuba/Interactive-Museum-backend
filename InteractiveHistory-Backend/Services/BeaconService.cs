@@ -20,7 +20,6 @@ public class BeaconService : IBeaconService
         {
             beaconDto.Add(new BeaconDto
             {
-                Id = beacon.Id,
                 Museum = beacon.Museum.Id,
                 UUID = beacon.UUID,
                 Minor = (uint)beacon.Minor,
@@ -91,7 +90,6 @@ public class BeaconService : IBeaconService
 
         return await repo.Select(b => new BeaconDto
         {
-            Id = b.Id,
             UUID = b.UUID,
             Museum = b.Museum.Id,
             Minor = (uint)b.Minor,
@@ -117,7 +115,7 @@ public class BeaconService : IBeaconService
                 continue;
             }
 
-            if (_repository.GetBeacons().Any(b => b.Id == beacon.Id && b.UUID == beacon.UUID && b.Minor == beacon.Minor && b.Major == beacon.Major))
+            if (_repository.GetBeacons().Any(b => b.UUID == beacon.UUID && b.Minor == beacon.Minor && b.Major == beacon.Major))
             {
                 _logger.LogWarning($"Beacon {beacon.UUID} id allreadry exists!");
                 wrongBeacon += $"Beacon {beacon.UUID} id allreadry exists!\n";
@@ -134,7 +132,6 @@ public class BeaconService : IBeaconService
 
             beaconsToAdd.Add(new Beacons
             {
-                Id = beacon.Id,
                 UUID = beacon.UUID,
                 Museum = museum,
                 Minor = (int)beacon.Minor,
@@ -183,7 +180,7 @@ public class BeaconService : IBeaconService
                 continue;
             }
 
-            var beaconFromDatabase = _repository.GetBeacons().Include(b => b.Museum).FirstOrDefault(b => b.Id == beacon.Id);
+            var beaconFromDatabase = _repository.GetBeacons().Include(b => b.Museum).FirstOrDefault(b => b.UUID == beacon.UUID && b.Minor == beacon.Minor && b.Major == beacon.Major);
 
             if (beaconFromDatabase == null)
             {
@@ -236,7 +233,7 @@ public class BeaconService : IBeaconService
 
         foreach (var beacon in beacons)
         {
-            var beaconFromDatabase = _repository.GetBeacons().First(b => b.Id == beacon.Id && b.UUID == beacon.UUID && b.Minor == beacon.Minor && b.Major == beacon.Major);
+            var beaconFromDatabase = _repository.GetBeacons().First(b => b.UUID == beacon.UUID && b.Minor == beacon.Minor && b.Major == beacon.Major);
 
             if (beaconFromDatabase == null)
             {

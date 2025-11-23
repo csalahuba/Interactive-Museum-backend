@@ -121,7 +121,7 @@ public class MuseumService : IMuseumService
             Latitude = a.Latitude,
             Longitude = a.Longitude,
             FloorPlanRotation = (double)(a.FloorPlanRotation != null ? a.FloorPlanRotation : 0)
-        }).ToListAsync();
+        }).AsNoTracking().ToListAsync();
     }
 
     public async Task<List<MuseumsDto>> AddMuseums(List<MuseumsDto> museums)

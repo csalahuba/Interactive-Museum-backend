@@ -32,6 +32,10 @@ public class MuseumRepository : IMuseumRepository
 
     public async Task AddMuseums(List<Museums> museums)
     {
+        foreach (var museum in museums)
+        {
+            _context.Museums.Add(museum);
+        }
         await _context.SaveChangesAsync();
     }
 
