@@ -23,4 +23,4 @@ docker-build-push:
     - docker build -t $IMAGE_TAG .
     - docker push $IMAGE_TAG
   only:
-    - tags
+    - main
