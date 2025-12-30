@@ -29,48 +29,15 @@ public class MuseumService : IMuseumService
                 FloorPlanWidth = museum.FloorPlanWidth,
                 FloorPlanHeight = museum.FloorPlanHeight,
                 FloorPlanWidthSvg = museum.FloorPlanWidthSvg,
-                FloorPlanHeightSvg = museum.FloorPlanHeightSvg
+                FloorPlanHeightSvg = museum.FloorPlanHeightSvg,
+                isInteractive = museum.Beacons != null && museum.Beacons.Any() ? true : false
             });
         }
 
         return museumDtos;
     }
-    
-    private static List<ArtifactsDtoOut> parseToArtifactDtoOut(List<Artifacts> artifacts, int id)
-    {
-        var artifactDto = new List<ArtifactsDtoOut>();
 
-        foreach (var artifact in artifacts)
-        {
-            artifactDto.Add(new ArtifactsDtoOut
-            {
-                Id = artifact.Id,
-                Floor = artifact.Floor,
-                Room = artifact.Room,
-                ArtifactName = artifact.ArtifactName,
-                ShortArtifactDescription = artifact.ShortArtifactDescription,
-                ArtifactDescription = artifact.ArtifactDescription,
-                ArtifactImages = artifact.ArtifactImages,
-                Labels = artifact.Labels,
-                MuseumId = id,
-                Beacon = artifact.Beacon != null ? new BeaconDto
-                {
-                    UUID = artifact.Beacon.UUID,
-                    Major = artifact.Beacon.Major,
-                    Minor = artifact.Beacon.Minor,
-                    TxPower = artifact.Beacon.TxPower,
-                    PowerFromOneMeter = artifact.Beacon.PowerFromOneMeter,
-                    Label = artifact.Beacon.Label,
-                    CoordinateX = artifact.Beacon.CoordinateX,
-                    CoordinateY = artifact.Beacon.CoordinateY
-                } : null
-            });
-        }
-
-        return artifactDto;
-    }
-
-    public async Task<List<MuseumsDtoOut>> GetMuseums(int? id, string? museumName, double? latitudeMin, double? longitudeMin, double? latitudeMax, double? longitudeMax, int? artifactId, string? artifactName)
+    public async Task<List<MuseumsDtoOut>> GetMuseums(int? id)
     {
         var repo = _repository.GetMuseums();
 
@@ -82,41 +49,6 @@ public class MuseumService : IMuseumService
         if (id != null)
         {
             repo = repo.Where(m => m.Id == id);
-        }
-
-        if (latitudeMax != null && latitudeMin != null && latitudeMin <= latitudeMax)
-        {
-            repo = repo.Where(m => m.Latitude >= latitudeMin && m.Latitude <= latitudeMax);
-        }
-
-        if (longitudeMax != null && longitudeMin != null && longitudeMin <= longitudeMax)
-        {
-            repo = repo.Where(m => m.Longitude >= longitudeMin && m.Longitude <= longitudeMax);
-        }
-
-        if (!string.IsNullOrEmpty(museumName))
-        {
-            repo = repo.Where(m => m.MuseumName.Any(name => name.Text.ToLower().Contains(museumName.ToLower())));
-        }
-
-        if (artifactId != null)
-        {
-            var artifact = _repository.GetArtifacts().FirstOrDefault(a => a.Id == artifactId);
-
-            if (artifact != null)
-            {
-                repo = repo.Where(m => m.Artifacts != null && m.Artifacts.Contains(artifact));
-            }
-        }
-
-        if (!string.IsNullOrEmpty(artifactName))
-        {
-            var artifacts = _repository.GetArtifacts().Where(a => a.ArtifactName.Any(name => name.Text.Contains(artifactName)));
-
-            if (artifacts.Any())
-            {
-                repo = repo.Where(m => m.Artifacts != null && m.Artifacts.Any(a => artifacts.Contains(a)));
-            }
         }
 
         if (repo == null || !repo.Any())
@@ -136,8 +68,9 @@ public class MuseumService : IMuseumService
             FloorPlanWidth = a.FloorPlanWidth,
             FloorPlanHeight = a.FloorPlanHeight,
             FloorPlanWidthSvg = a.FloorPlanWidthSvg,
-            FloorPlanHeightSvg = a.FloorPlanHeightSvg
-        }).ToListAsync();
+            FloorPlanHeightSvg = a.FloorPlanHeightSvg,
+            isInteractive = a.Beacons != null && a.Beacons.Any() ? true : false
+        }).AsNoTracking().ToListAsync();
     }
 
     public async Task<List<MuseumProjectionDto>> GetMuseumProjections(int? id, string? museumName, double? latitudeMin, double? longitudeMin, double? latitudeMax, double? longitudeMax)
@@ -214,6 +147,9 @@ public class MuseumService : IMuseumService
                 RoomNumbers = museum.RoomNumbers,
                 Latitude = museum.Latitude,
                 Longitude = museum.Longitude,
+                Beacons = new List<Beacons>(),
+                Artifacts = new List<Artifacts>(),
+                Questionaire = new List<Questions>(),
                 FloorPlan = museum.FloorPlan,
                 FloorPlanWidth = museum.FloorPlanWidth,
                 FloorPlanHeight = museum.FloorPlanHeight,
@@ -259,6 +195,9 @@ public class MuseumService : IMuseumService
                 continue;
             }
 
+            var beacons = _repository.GetBeacons().Where(b => b.Id == museum.Id).ToList();
+            var artifacts = _repository.GetArtifacts().Where(a => a.Id == museum.Id).ToList();
+
             museumsToUpdate.Add(new Museums
             {
                 Id = museum.Id,
@@ -268,6 +207,8 @@ public class MuseumService : IMuseumService
                 RoomNumbers = museum.RoomNumbers,
                 Latitude = museum.Latitude,
                 Longitude = museum.Longitude,
+                Beacons = beacons,
+                Artifacts = artifacts,
                 FloorPlan = museum.FloorPlan,
                 FloorPlanWidth = museum.FloorPlanWidth,
                 FloorPlanHeight = museum.FloorPlanHeight,
@@ -287,8 +228,8 @@ public class MuseumService : IMuseumService
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error while saving the beacons!");
-            throw new InvalidOperationException("Couldn\'t save the beacons!");
+            _logger.LogError(ex, "Error while saving the museums!");
+            throw new InvalidOperationException("Couldn\'t save the museums!");
         }
 
         if (wrongMuseums != "")
@@ -303,6 +244,7 @@ public class MuseumService : IMuseumService
     {
         var museumsToDelete = new List<Museums>();
         var beaconsToDelete = new List<Beacons>();
+        var quesionsToDelete = new List<Questions>();
         var wrongMuseums = "";
 
         foreach (var museumId in museumIds)
@@ -322,6 +264,11 @@ public class MuseumService : IMuseumService
                 beaconsToDelete.AddRange(museum.Beacons);
             }
 
+            if (museum.Questionaire != null)
+            {
+                quesionsToDelete.AddRange(museum.Questionaire);
+            }
+
             museumsToDelete.Add(museum);
 
             if (museumsToDelete == null || !museumsToDelete.Any())
@@ -332,7 +279,7 @@ public class MuseumService : IMuseumService
 
         try
         {
-            await _repository.DeleteMuseums(museumsToDelete, beaconsToDelete);
+            await _repository.DeleteMuseums(museumsToDelete, beaconsToDelete, quesionsToDelete);
         }
         catch (Exception ex)
         {

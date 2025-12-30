@@ -30,6 +30,20 @@ public class ArtifactController : Controller
         }
     }
 
+    [HttpPost("evaluate")]
+    public async Task<ActionResult<IEnumerable<ArtifactProjectionDtoOut>>> GetEvaluatedArtifacts([FromBody] ArtifactProjectionDtoIn questionaireLabels)
+    {
+        try
+        {
+            var artifacts = await _service.GetEvaluatedArtifacts(questionaireLabels);
+            return Ok(artifacts);
+        }
+        catch (ArgumentException)
+        {
+            return NoContent();
+        }
+    }
+
     [HttpPost]
     public async Task<ActionResult<IEnumerable<ArtifactsDtoOut>>> AddArtifacts([FromBody] List<ArtifactsDtoIn> artifacts)
     {
