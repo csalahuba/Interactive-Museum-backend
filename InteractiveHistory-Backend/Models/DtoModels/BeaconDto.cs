@@ -17,6 +17,6 @@ public class BeaconDto
     public required string Label { get; set; }
 
     public required double CoordinateX { get; set; }
-
+    
     public required double CoordinateY { get; set; }
 }

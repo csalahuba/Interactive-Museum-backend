@@ -9,7 +9,7 @@ public class MuseumService : IMuseumService
     {
         _repository = museumRepository;
         _logger = logger;
-    }  
+    }
 
     private static List<MuseumsDtoOut> parseToMuseumDtoOut(List<Museums> museums)
     {

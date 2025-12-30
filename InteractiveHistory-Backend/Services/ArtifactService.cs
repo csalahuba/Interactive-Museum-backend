@@ -391,7 +391,7 @@ public class ArtifactService : IArtifactService
             throw new InvalidOperationException("Couldn\'t save the artifacts!");
         }
     }
-    
+
     public async Task MoveArtifactInsideMuseum(int artifactId, int? toRoom, int? toFloor, BeaconDto? beacon)
     {
         var artifact = _repository.GetArtifacts().FirstOrDefault(a => a.Id == artifactId);
@@ -412,12 +412,12 @@ public class ArtifactService : IArtifactService
 
         if (toRoom != null)
         {
-            artifact.Room = (int) toRoom;
+            artifact.Room = (int)toRoom;
         }
 
         if (toFloor != null)
         {
-            artifact.Floor = (int) toFloor;
+            artifact.Floor = (int)toFloor;
         }
 
         if (beacon != null && museum.Beacons != null && museum.Beacons.Any(b => artifact.Beacon != null && b.UUID == artifact.Beacon.UUID && b.Minor == artifact.Beacon.Minor && b.Major == artifact.Beacon.Major))
