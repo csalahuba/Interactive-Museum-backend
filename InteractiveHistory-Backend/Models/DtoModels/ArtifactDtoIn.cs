@@ -18,5 +18,7 @@ public class ArtifactsDtoIn
 
     public int? MuseumId { get; set; }
 
-    public Beacons? Beacon { get; set; }
+    public int? CoordinateX { get; set; }
+
+    public int? CoordinateY { get; set; }
 }

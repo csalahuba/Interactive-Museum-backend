@@ -148,7 +148,7 @@ public class QuestionsService : IQuestionsService
                 continue;
             }
 
-            var questionFromDatabase = _repository.GetQuestions().FirstOrDefault(q => q.Id == question.Id && q.Museum.Id == question.Museum);
+            var questionFromDatabase = _repository.GetQuestions().Include(m => m.Museum).FirstOrDefault(q => q.Id == question.Id && q.Museum.Id == question.Museum);
 
             if (questionFromDatabase == null)
             {
@@ -157,13 +157,13 @@ public class QuestionsService : IQuestionsService
                 continue;
             }
 
-
-
-            questionFromDatabase.Labels = question.Labels;
-            questionFromDatabase.Question = question.Question;
-
-
-            questionsToUpdate.Add(questionFromDatabase);
+            questionsToUpdate.Add(new Questions
+            {
+                Id = questionFromDatabase.Id,
+                Museum = questionFromDatabase.Museum,
+                Question = question.Question ?? new List<MultiLanguage>(),
+                Labels = question.Labels ?? new List<LabelType>()
+            });
         }
 
         if (questionsToUpdate == null || !questionsToUpdate.Any())

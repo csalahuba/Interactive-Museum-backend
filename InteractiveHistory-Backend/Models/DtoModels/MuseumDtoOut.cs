@@ -22,5 +22,7 @@ public class MuseumsDtoOut
 
     public required double FloorPlanHeightSvg { get; set; }
 
+    public required double FloorPlanRotation { get; set; }
+
     public required bool isInteractive { get; set; }
 }

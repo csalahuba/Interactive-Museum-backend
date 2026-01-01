@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace InteractiveHistory_Backend.Migrations
 {
     [DbContext(typeof(MuseumContext))]
-    [Migration("20251230161943_InitialClean")]
+    [Migration("20260101132802_InitialClean")]
     partial class InitialClean
     {
         /// <inheritdoc />
@@ -37,7 +37,10 @@ namespace InteractiveHistory_Backend.Migrations
                         .IsRequired()
                         .HasColumnType("text[]");
 
-                    b.Property<int?>("BeaconId")
+                    b.Property<int?>("CoordinateX")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("CoordinateY")
                         .HasColumnType("integer");
 
                     b.Property<int>("Floor")
@@ -50,8 +53,6 @@ namespace InteractiveHistory_Backend.Migrations
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("BeaconId");
 
                     b.HasIndex("MuseumId");
 
@@ -120,6 +121,9 @@ namespace InteractiveHistory_Backend.Migrations
                     b.Property<double>("FloorPlanHeightSvg")
                         .HasColumnType("double precision");
 
+                    b.Property<double?>("FloorPlanRotation")
+                        .HasColumnType("double precision");
+
                     b.Property<double>("FloorPlanWidth")
                         .HasColumnType("double precision");
 
@@ -138,6 +142,9 @@ namespace InteractiveHistory_Backend.Migrations
                     b.PrimitiveCollection<List<int>>("RoomNumbers")
                         .IsRequired()
                         .HasColumnType("integer[]");
+
+                    b.Property<bool>("isInteractive")
+                        .HasColumnType("boolean");
 
                     b.HasKey("Id");
 
@@ -164,10 +171,6 @@ namespace InteractiveHistory_Backend.Migrations
 
             modelBuilder.Entity("Artifacts", b =>
                 {
-                    b.HasOne("Beacons", "Beacon")
-                        .WithMany()
-                        .HasForeignKey("BeaconId");
-
                     b.HasOne("Museums", "Museum")
                         .WithMany("Artifacts")
                         .HasForeignKey("MuseumId");
@@ -282,8 +285,6 @@ namespace InteractiveHistory_Backend.Migrations
                     b.Navigation("ArtifactDescription");
 
                     b.Navigation("ArtifactName");
-
-                    b.Navigation("Beacon");
 
                     b.Navigation("Labels");
 

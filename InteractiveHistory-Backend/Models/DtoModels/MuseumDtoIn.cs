@@ -23,4 +23,8 @@ public class MuseumsDtoIn
     public required double FloorPlanWidthSvg { get; set; }
 
     public required double FloorPlanHeightSvg { get; set; }
+
+    public required double FloorPlanRotation { get; set; }
+
+    public required bool isInteractive { get; set; }
 }

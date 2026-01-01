@@ -186,7 +186,7 @@ public class BeaconService : IBeaconService
                 continue;
             }
 
-            var beaconFromDatabase = _repository.GetBeacons().FirstOrDefault(b => b.Id == beacon.Id && b.UUID == beacon.UUID && b.Minor == beacon.Minor && b.Major == beacon.Major);
+            var beaconFromDatabase = _repository.GetBeacons().Include(b => b.Museum).FirstOrDefault(b => b.Id == beacon.Id);
 
             if (beaconFromDatabase == null)
             {
@@ -195,14 +195,19 @@ public class BeaconService : IBeaconService
                 continue;
             }
 
-
-
-            beaconFromDatabase.Label = beacon.Label;
-            beaconFromDatabase.TxPower = beacon.TxPower;
-            beaconFromDatabase.PowerFromOneMeter = beacon.PowerFromOneMeter;
-
-
-            beaconsToUpdate.Add(beaconFromDatabase);
+            beaconsToUpdate.Add(new Beacons
+            {
+                Id = beaconFromDatabase.Id,
+                UUID = beaconFromDatabase.UUID,
+                Museum = beaconFromDatabase.Museum,
+                Minor = beaconFromDatabase.Minor,
+                Major = beaconFromDatabase.Major,
+                Label = beacon.Label,
+                TxPower = beacon.TxPower,
+                PowerFromOneMeter = beacon.PowerFromOneMeter,
+                CoordinateX = beacon.CoordinateX,
+                CoordinateY = beacon.CoordinateY
+            });
         }
 
         if (beaconsToUpdate == null || !beaconsToUpdate.Any())

@@ -33,7 +33,17 @@ public class BeaconRepository : IBeaconRepository
 
     public async Task UpdateBeacons(List<Beacons> beacons)
     {
-        _context.Beacons.UpdateRange(beacons);
+        foreach (var beacon in beacons)
+        {
+            var existing = await _context.Beacons
+                .Include(q => q.Museum)
+                .FirstOrDefaultAsync(q => q.Id == beacon.Id);
+
+            if (existing != null)
+            {
+                _context.Entry(existing).CurrentValues.SetValues(beacon);
+            }
+        }
         await _context.SaveChangesAsync();
     }
 

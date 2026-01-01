@@ -29,4 +29,8 @@ public class Museums
     public required double FloorPlanWidthSvg { get; set; }
 
     public required double FloorPlanHeightSvg { get; set; }
+
+    public double? FloorPlanRotation { get; set; }
+
+    public required bool isInteractive { get; set; }
 }
