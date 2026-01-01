@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace InteractiveHistory_Backend.Migrations
 {
     [DbContext(typeof(MuseumContext))]
-    [Migration("20251103101240_ModifyMultilanguage2")]
-    partial class ModifyMultilanguage2
+    [Migration("20260101132802_InitialClean")]
+    partial class InitialClean
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -121,6 +121,9 @@ namespace InteractiveHistory_Backend.Migrations
                     b.Property<double>("FloorPlanHeightSvg")
                         .HasColumnType("double precision");
 
+                    b.Property<double?>("FloorPlanRotation")
+                        .HasColumnType("double precision");
+
                     b.Property<double>("FloorPlanWidth")
                         .HasColumnType("double precision");
 
@@ -139,6 +142,9 @@ namespace InteractiveHistory_Backend.Migrations
                     b.PrimitiveCollection<List<int>>("RoomNumbers")
                         .IsRequired()
                         .HasColumnType("integer[]");
+
+                    b.Property<bool>("isInteractive")
+                        .HasColumnType("boolean");
 
                     b.HasKey("Id");
 
