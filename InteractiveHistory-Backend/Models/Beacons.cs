@@ -1,6 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
-using System.Globalization;
-
 public class Beacons
 {
     public int Id { get; set; }
@@ -20,6 +17,6 @@ public class Beacons
     public required string Label { get; set; }
 
     public required double CoordinateX { get; set; }
-
+    
     public required double CoordinateY { get; set; }
 }

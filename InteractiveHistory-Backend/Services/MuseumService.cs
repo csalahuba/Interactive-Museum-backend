@@ -39,7 +39,7 @@ public class MuseumService : IMuseumService
         return museumDtos;
     }
 
-    public async Task<List<MuseumsDtoIn>> GetMuseums(int? id)
+    public async Task<List<MuseumsDtoOut>> GetMuseums(int? id)
     {
         var repo = _repository.GetMuseums();
 
@@ -58,13 +58,12 @@ public class MuseumService : IMuseumService
             throw new KeyNotFoundException("Can\'t find any museum!");
         }
 
-        return await repo.Select(a => new MuseumsDtoIn
+        return await repo.Select(a => new MuseumsDtoOut
         {
             Id = a.Id,
             MuseumName = a.MuseumName,
             MuseumDescription = a.MuseumDescription,
             MuseumImages = a.MuseumImages,
-            RoomNumbers = a.RoomNumbers,
             Latitude = a.Latitude,
             Longitude = a.Longitude,
             FloorPlan = a.FloorPlan,
