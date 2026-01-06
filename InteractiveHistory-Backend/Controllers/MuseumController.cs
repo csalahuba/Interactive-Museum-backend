@@ -13,7 +13,7 @@ public class MuseumController : Controller
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<MuseumsDtoOut>>> GetMuseums([FromQuery] int? id)
+    public async Task<ActionResult<IEnumerable<MuseumsDtoIn>>> GetMuseums([FromQuery] int? id)
     {
         try
         {

@@ -37,7 +37,6 @@ public class ArtifactRepository : IArtifactRepository
         {
             var existing = await _context.Artifacts
                 .Include(a => a.ArtifactName)
-                .Include(a => a.ShortArtifactDescription)
                 .Include(a => a.ArtifactDescription)
                 .Include(a => a.Labels)
                 .Include(a => a.Museum)
@@ -56,28 +55,20 @@ public class ArtifactRepository : IArtifactRepository
 
 
                 existing.ArtifactDescription.Clear();
-                if(artifact.ArtifactDescription != null)
+                if (artifact.ArtifactDescription != null)
                 {
                     foreach (var desc in artifact.ArtifactDescription)
                         existing.ArtifactDescription.Add(desc);
                 }
 
 
-                existing.ShortArtifactDescription.Clear();
-                if (artifact.ShortArtifactDescription != null)
-                {
-                    foreach (var shrDesc in artifact.ShortArtifactDescription)
-                        existing.ShortArtifactDescription.Add(shrDesc);
-                }
-
-
                 existing.Labels.Clear();
-                if(artifact.Labels != null)
+                if (artifact.Labels != null)
                 {
                     foreach (var lbl in artifact.Labels)
                         existing.Labels.Add(lbl);
                 }
-                
+
             }
         }
         await _context.SaveChangesAsync();

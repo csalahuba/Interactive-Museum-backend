@@ -7,7 +7,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace InteractiveHistory_Backend.Migrations
 {
     /// <inheritdoc />
-    public partial class InitialClean : Migration
+    public partial class Initial : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -45,8 +45,8 @@ namespace InteractiveHistory_Backend.Migrations
                     Room = table.Column<int>(type: "integer", nullable: false),
                     ArtifactImages = table.Column<List<string>>(type: "text[]", nullable: false),
                     MuseumId = table.Column<int>(type: "integer", nullable: true),
-                    CoordinateX = table.Column<int>(type: "integer", nullable: true),
-                    CoordinateY = table.Column<int>(type: "integer", nullable: true)
+                    CoordinateX = table.Column<double>(type: "double precision", nullable: true),
+                    CoordinateY = table.Column<double>(type: "double precision", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -210,27 +210,6 @@ namespace InteractiveHistory_Backend.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Artifacts_ShortArtifactDescription",
-                columns: table => new
-                {
-                    ArtifactsId = table.Column<int>(type: "integer", nullable: false),
-                    Id = table.Column<int>(type: "integer", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    Lang = table.Column<string>(type: "text", nullable: false),
-                    Text = table.Column<string>(type: "text", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_Artifacts_ShortArtifactDescription", x => new { x.ArtifactsId, x.Id });
-                    table.ForeignKey(
-                        name: "FK_Artifacts_ShortArtifactDescription_Artifacts_ArtifactsId",
-                        column: x => x.ArtifactsId,
-                        principalTable: "Artifacts",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "Questions_Labels",
                 columns: table => new
                 {
@@ -299,9 +278,6 @@ namespace InteractiveHistory_Backend.Migrations
 
             migrationBuilder.DropTable(
                 name: "Artifacts_Labels");
-
-            migrationBuilder.DropTable(
-                name: "Artifacts_ShortArtifactDescription");
 
             migrationBuilder.DropTable(
                 name: "Beacons");

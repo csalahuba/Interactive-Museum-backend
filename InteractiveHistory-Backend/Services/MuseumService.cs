@@ -11,18 +11,19 @@ public class MuseumService : IMuseumService
         _logger = logger;
     }
 
-    private static List<MuseumsDtoOut> parseToMuseumDtoOut(List<Museums> museums)
+    private static List<MuseumsDtoIn> parseToMuseumDtoOut(List<Museums> museums)
     {
-        var museumDtos = new List<MuseumsDtoOut>();
+        var museumDtos = new List<MuseumsDtoIn>();
 
         foreach (var museum in museums)
         {
-            museumDtos.Add(new MuseumsDtoOut
+            museumDtos.Add(new MuseumsDtoIn
             {
                 Id = museum.Id,
                 MuseumName = museum.MuseumName,
                 MuseumDescription = museum.MuseumDescription,
                 MuseumImages = museum.MuseumImages,
+                RoomNumbers = museum.RoomNumbers,
                 Latitude = museum.Latitude,
                 Longitude = museum.Longitude,
                 FloorPlan = museum.FloorPlan,
@@ -30,7 +31,7 @@ public class MuseumService : IMuseumService
                 FloorPlanHeight = museum.FloorPlanHeight,
                 FloorPlanWidthSvg = museum.FloorPlanWidthSvg,
                 FloorPlanHeightSvg = museum.FloorPlanHeightSvg,
-                FloorPlanRotation = (double)(museum.FloorPlanRotation != null ? museum.FloorPlanRotation : 0),  
+                FloorPlanRotation = (double)(museum.FloorPlanRotation != null ? museum.FloorPlanRotation : 0),
                 isInteractive = museum.Beacons != null && museum.Beacons.Any() ? true : false
             });
         }
@@ -70,7 +71,7 @@ public class MuseumService : IMuseumService
             FloorPlanHeight = a.FloorPlanHeight,
             FloorPlanWidthSvg = a.FloorPlanWidthSvg,
             FloorPlanHeightSvg = a.FloorPlanHeightSvg,
-            FloorPlanRotation = (double)(a.FloorPlanRotation != null ? a.FloorPlanRotation : 0),  
+            FloorPlanRotation = (double)(a.FloorPlanRotation != null ? a.FloorPlanRotation : 0),
             isInteractive = a.Beacons != null && a.Beacons.Any() ? true : false
         }).AsNoTracking().ToListAsync();
     }
@@ -99,7 +100,7 @@ public class MuseumService : IMuseumService
             repo = repo.Where(m => m.Latitude >= latitudeMin && m.Latitude <= latitudeMax);
         }
 
-        if (longitudeMax != null && longitudeMin != null && longitudeMin <= longitudeMax )
+        if (longitudeMax != null && longitudeMin != null && longitudeMin <= longitudeMax)
         {
             repo = repo.Where(m => m.Longitude >= longitudeMin && m.Longitude <= longitudeMax);
         }
@@ -120,7 +121,7 @@ public class MuseumService : IMuseumService
         }).ToListAsync();
     }
 
-    public async Task<List<MuseumsDtoOut>> AddMuseums(List<MuseumsDtoIn> museums)
+    public async Task<List<MuseumsDtoIn>> AddMuseums(List<MuseumsDtoIn> museums)
     {
         var museumsToAdd = new List<Museums>();
         var wrongMuseums = "";
@@ -158,7 +159,7 @@ public class MuseumService : IMuseumService
                 FloorPlanHeight = museum.FloorPlanHeight,
                 FloorPlanWidthSvg = museum.FloorPlanWidthSvg,
                 FloorPlanHeightSvg = museum.FloorPlanHeightSvg,
-                FloorPlanRotation = museum.FloorPlanRotation,  
+                FloorPlanRotation = museum.FloorPlanRotation,
                 isInteractive = museum.isInteractive
             });
         }
@@ -186,7 +187,7 @@ public class MuseumService : IMuseumService
         return parseToMuseumDtoOut(museumsToAdd);
     }
 
-    public async Task<List<MuseumsDtoOut>> UpdateMuseums(List<MuseumsDtoIn> museums)
+    public async Task<List<MuseumsDtoIn>> UpdateMuseums(List<MuseumsDtoIn> museums)
     {
         var museumsToUpdate = new List<Museums>();
         var wrongMuseums = "";
@@ -219,7 +220,7 @@ public class MuseumService : IMuseumService
                 FloorPlanHeight = museum.FloorPlanHeight,
                 FloorPlanWidthSvg = museum.FloorPlanWidthSvg,
                 FloorPlanHeightSvg = museum.FloorPlanHeightSvg,
-                FloorPlanRotation = museum.FloorPlanRotation,  
+                FloorPlanRotation = museum.FloorPlanRotation,
                 isInteractive = museum.isInteractive
             });
         }

@@ -8,17 +8,14 @@ public class Artifacts
 
     public required List<MultiLanguage> ArtifactName { get; set; }
 
-    public required List<MultiLanguage> ShortArtifactDescription { get; set; }
-
     public required List<MultiLanguage> ArtifactDescription { get; set; }
 
     public required List<string> ArtifactImages { get; set; }
 
     public required List<LabelType> Labels { get; set; }
-
     public Museums? Museum { get; set; }
 
-    public int? CoordinateX { get; set; }
+    public Double? CoordinateX { get; set; }
 
-    public int? CoordinateY { get; set; }
+    public Double? CoordinateY { get; set; }
 }

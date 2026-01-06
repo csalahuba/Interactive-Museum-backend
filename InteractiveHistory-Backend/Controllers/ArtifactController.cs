@@ -119,4 +119,4 @@ public class ArtifactController : Controller
             return NotFound(ex.Message);
         }
     }
-} 
+}

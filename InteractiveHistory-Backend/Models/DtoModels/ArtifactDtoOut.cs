@@ -7,9 +7,6 @@ public class ArtifactsDtoOut
     public required int Room { get; set; }
 
     public required List<MultiLanguage> ArtifactName { get; set; }
-
-    public required List<MultiLanguage> ShortArtifactDescription { get; set; }
-
     public required List<MultiLanguage> ArtifactDescription { get; set; }
 
     public required List<string> ArtifactImages { get; set; }
@@ -17,8 +14,7 @@ public class ArtifactsDtoOut
     public required List<LabelType> Labels { get; set; }
 
     public int? MuseumId { get; set; }
+    public Double? CoordinateX { get; set; }
+    public Double? CoordinateY { get; set; }
 
-    public int? CoordinateX { get; set; }
-
-    public int? CoordinateY { get; set; }
 }

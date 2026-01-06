@@ -24,7 +24,6 @@ public class ArtifactService : IArtifactService
                 Floor = artifact.Floor,
                 Room = artifact.Room,
                 ArtifactName = artifact.ArtifactName,
-                ShortArtifactDescription = artifact.ShortArtifactDescription,
                 ArtifactDescription = artifact.ArtifactDescription,
                 ArtifactImages = artifact.ArtifactImages,
                 Labels = artifact.Labels,
@@ -92,7 +91,6 @@ public class ArtifactService : IArtifactService
             Floor = a.Floor,
             Room = a.Room,
             ArtifactName = a.ArtifactName,
-            ShortArtifactDescription = a.ShortArtifactDescription,
             ArtifactDescription = a.ArtifactDescription,
             ArtifactImages = a.ArtifactImages,
             Labels = a.Labels,
@@ -185,7 +183,6 @@ public class ArtifactService : IArtifactService
                 Floor = artifact.Floor,
                 Room = artifact.Room,
                 ArtifactName = artifact.ArtifactName,
-                ShortArtifactDescription = artifact.ShortArtifactDescription,
                 ArtifactDescription = artifact.ArtifactDescription,
                 ArtifactImages = artifact.ArtifactImages,
                 Labels = artifact.Labels,
@@ -258,7 +255,6 @@ public class ArtifactService : IArtifactService
                 Floor = artifact.Floor,
                 Room = artifact.Room,
                 ArtifactName = artifact.ArtifactName,
-                ShortArtifactDescription = artifact.ShortArtifactDescription,
                 ArtifactDescription = artifact.ArtifactDescription,
                 ArtifactImages = artifact.ArtifactImages,
                 Labels = artifact.Labels,
@@ -290,7 +286,7 @@ public class ArtifactService : IArtifactService
 
         return parseToArtifactDtoOut(artifactsToUpdate);
     }
-    
+
     public async Task DeleteArtifact(List<int> artifactIds)
     {
         var artifactsToDelete = new List<Artifacts>();

@@ -34,11 +34,11 @@ namespace InteractiveHistory_Backend.Migrations
                         .IsRequired()
                         .HasColumnType("text[]");
 
-                    b.Property<int?>("CoordinateX")
-                        .HasColumnType("integer");
+                    b.Property<double?>("CoordinateX")
+                        .HasColumnType("double precision");
 
-                    b.Property<int?>("CoordinateY")
-                        .HasColumnType("integer");
+                    b.Property<double?>("CoordinateY")
+                        .HasColumnType("double precision");
 
                     b.Property<int>("Floor")
                         .HasColumnType("integer");
@@ -252,33 +252,6 @@ namespace InteractiveHistory_Backend.Migrations
                                 .HasForeignKey("ArtifactsId");
                         });
 
-                    b.OwnsMany("MultiLanguage", "ShortArtifactDescription", b1 =>
-                        {
-                            b1.Property<int>("ArtifactsId")
-                                .HasColumnType("integer");
-
-                            b1.Property<int>("Id")
-                                .ValueGeneratedOnAdd()
-                                .HasColumnType("integer");
-
-                            NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b1.Property<int>("Id"));
-
-                            b1.Property<string>("Lang")
-                                .IsRequired()
-                                .HasColumnType("text");
-
-                            b1.Property<string>("Text")
-                                .IsRequired()
-                                .HasColumnType("text");
-
-                            b1.HasKey("ArtifactsId", "Id");
-
-                            b1.ToTable("Artifacts_ShortArtifactDescription");
-
-                            b1.WithOwner()
-                                .HasForeignKey("ArtifactsId");
-                        });
-
                     b.Navigation("ArtifactDescription");
 
                     b.Navigation("ArtifactName");
@@ -286,8 +259,6 @@ namespace InteractiveHistory_Backend.Migrations
                     b.Navigation("Labels");
 
                     b.Navigation("Museum");
-
-                    b.Navigation("ShortArtifactDescription");
                 });
 
             modelBuilder.Entity("Beacons", b =>

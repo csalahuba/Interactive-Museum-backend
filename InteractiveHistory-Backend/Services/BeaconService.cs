@@ -50,11 +50,6 @@ public class BeaconService : IBeaconService
             repo = repo.Where(b => b.Id == id);
         }
 
-        if (uuid != null)
-        {
-            repo = repo.Where(b => b.UUID == uuid);
-        }
-
         if (museumId != null)
         {
             repo = repo.Where(b => b.Museum.Id == museumId);

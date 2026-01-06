@@ -96,7 +96,8 @@ public class QuestionsService : IQuestionsService
 
             var museum = _repository.GetMuseums().Where(m => m.Id == question.Museum).First();
 
-            if (museum == null) {
+            if (museum == null)
+            {
                 _logger.LogWarning($"Musem with {question.Museum} id can't be found!");
                 wrongQuestions += $"Musem with {question.Museum} id can't be found!\n";
                 continue;
