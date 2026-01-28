@@ -4,7 +4,7 @@ public class MuseumProjectionDto
 
     public string? MuseumImages { get; set; }
 
-    public required List<int> RoomNumbers { get; set; }
+    public required List<FloorOfRooms> RoomNumbers { get; set; }
 
     public required double Latitude { get; set; }
 

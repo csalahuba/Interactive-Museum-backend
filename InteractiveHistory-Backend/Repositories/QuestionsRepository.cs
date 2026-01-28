@@ -22,7 +22,10 @@ public class QuestionsRepository : IQuestionsRepository
 
     public async Task AddQuestions(List<Questions> questions)
     {
-        _context.Questions.AddRange(questions);
+        foreach (var question in questions)
+        {
+            _context.Questions.Add(question);
+        }
         await _context.SaveChangesAsync();
     }
 
@@ -60,7 +63,10 @@ public class QuestionsRepository : IQuestionsRepository
 
     public async Task DeleteQuestions(List<Questions> questions)
     {
-        _context.Questions.RemoveRange(questions);
+        foreach (var question in questions)
+        {
+            _context.Questions.Remove(question);
+        }
         await _context.SaveChangesAsync();
     }
 }

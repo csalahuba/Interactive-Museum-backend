@@ -13,7 +13,7 @@ public class MuseumController : Controller
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<MuseumsDtoIn>>> GetMuseums([FromQuery] int? id)
+    public async Task<ActionResult<IEnumerable<MuseumsDto>>> GetMuseums([FromQuery] int? id)
     {
         try
         {
@@ -49,7 +49,7 @@ public class MuseumController : Controller
     }
 
     [HttpPost]
-    public async Task<ActionResult> AddMuseums([FromBody] List<MuseumsDtoIn> museums)
+    public async Task<ActionResult> AddMuseums([FromBody] List<MuseumsDto> museums)
     {
         if (!ModelState.IsValid)
         {
@@ -76,7 +76,7 @@ public class MuseumController : Controller
     }
 
     [HttpPut]
-    public async Task<ActionResult> UpdateMuseums([FromBody] List<MuseumsDtoIn> museums)
+    public async Task<ActionResult> UpdateMuseums([FromBody] List<MuseumsDto> museums)
     {
         if (!ModelState.IsValid)
         {

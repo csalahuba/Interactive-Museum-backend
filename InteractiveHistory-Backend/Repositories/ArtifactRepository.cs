@@ -27,7 +27,10 @@ public class ArtifactRepository : IArtifactRepository
 
     public async Task AddArtifacts(List<Artifacts> artifacts)
     {
-        _context.Artifacts.AddRange(artifacts);
+        foreach (var artifact in artifacts)
+        {
+            _context.Artifacts.Add(artifact);
+        }
         await _context.SaveChangesAsync();
     }
 
@@ -76,7 +79,16 @@ public class ArtifactRepository : IArtifactRepository
 
     public async Task DeleteArtifacts(List<Artifacts> artifacts)
     {
-        _context.Artifacts.RemoveRange(artifacts);
+        foreach (var artifact in artifacts)
+        {
+            var existing = await _context.Artifacts
+                .FirstOrDefaultAsync(a => a.Id == artifact.Id);
+
+            if (existing != null)
+            {
+                _context.Artifacts.Remove(existing);
+            }
+        }
         await _context.SaveChangesAsync();
     }
 }

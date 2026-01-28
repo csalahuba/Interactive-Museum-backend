@@ -7,7 +7,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace InteractiveHistory_Backend.Migrations
 {
     /// <inheritdoc />
-    public partial class Initial : Migration
+    public partial class InitialCreate : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -19,14 +19,14 @@ namespace InteractiveHistory_Backend.Migrations
                     Id = table.Column<int>(type: "integer", nullable: false)
                         .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
                     MuseumImages = table.Column<List<string>>(type: "text[]", nullable: true),
-                    RoomNumbers = table.Column<List<int>>(type: "integer[]", nullable: false),
+                    NrOfFloors = table.Column<int>(type: "integer", nullable: false),
                     Latitude = table.Column<double>(type: "double precision", nullable: false),
                     Longitude = table.Column<double>(type: "double precision", nullable: false),
-                    FloorPlan = table.Column<string>(type: "text", nullable: false),
-                    FloorPlanWidth = table.Column<double>(type: "double precision", nullable: false),
-                    FloorPlanHeight = table.Column<double>(type: "double precision", nullable: false),
-                    FloorPlanWidthSvg = table.Column<double>(type: "double precision", nullable: false),
-                    FloorPlanHeightSvg = table.Column<double>(type: "double precision", nullable: false),
+                    FloorPlan = table.Column<List<string>>(type: "text[]", nullable: false),
+                    FloorPlanWidth = table.Column<List<double>>(type: "double precision[]", nullable: false),
+                    FloorPlanHeight = table.Column<List<double>>(type: "double precision[]", nullable: false),
+                    FloorPlanWidthSvg = table.Column<List<double>>(type: "double precision[]", nullable: false),
+                    FloorPlanHeightSvg = table.Column<List<double>>(type: "double precision[]", nullable: false),
                     FloorPlanRotation = table.Column<double>(type: "double precision", nullable: true),
                     isInteractive = table.Column<bool>(type: "boolean", nullable: false)
                 },
@@ -68,11 +68,10 @@ namespace InteractiveHistory_Backend.Migrations
                     UUID = table.Column<string>(type: "text", nullable: false),
                     Major = table.Column<int>(type: "integer", nullable: false),
                     Minor = table.Column<int>(type: "integer", nullable: false),
-                    TxPower = table.Column<int>(type: "integer", nullable: true),
-                    PowerFromOneMeter = table.Column<int>(type: "integer", nullable: true),
                     Label = table.Column<string>(type: "text", nullable: false),
                     CoordinateX = table.Column<double>(type: "double precision", nullable: false),
-                    CoordinateY = table.Column<double>(type: "double precision", nullable: false)
+                    CoordinateY = table.Column<double>(type: "double precision", nullable: false),
+                    RoomNr = table.Column<double>(type: "double precision", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -80,6 +79,27 @@ namespace InteractiveHistory_Backend.Migrations
                     table.ForeignKey(
                         name: "FK_Beacons_Museums_MuseumId",
                         column: x => x.MuseumId,
+                        principalTable: "Museums",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "FloorOfRooms",
+                columns: table => new
+                {
+                    MuseumsId = table.Column<int>(type: "integer", nullable: false),
+                    Id = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    Floor = table.Column<int>(type: "integer", nullable: false),
+                    Room = table.Column<int>(type: "integer", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_FloorOfRooms", x => new { x.MuseumsId, x.Id });
+                    table.ForeignKey(
+                        name: "FK_FloorOfRooms_Museums_MuseumsId",
+                        column: x => x.MuseumsId,
                         principalTable: "Museums",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
@@ -281,6 +301,9 @@ namespace InteractiveHistory_Backend.Migrations
 
             migrationBuilder.DropTable(
                 name: "Beacons");
+
+            migrationBuilder.DropTable(
+                name: "FloorOfRooms");
 
             migrationBuilder.DropTable(
                 name: "Museums_MuseumDescription");

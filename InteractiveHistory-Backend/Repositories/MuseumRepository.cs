@@ -19,7 +19,7 @@ public class MuseumRepository : IMuseumRepository
     {
         return _context.Beacons;
     }
-    
+
     public IQueryable<Artifacts> GetArtifacts()
     {
         return _context.Artifacts;
@@ -32,7 +32,10 @@ public class MuseumRepository : IMuseumRepository
 
     public async Task AddMuseums(List<Museums> museums)
     {
-        _context.Museums.AddRange(museums);
+        foreach (var museum in museums)
+        {
+            _context.Museums.Add(museum);
+        }
         await _context.SaveChangesAsync();
     }
 
@@ -62,25 +65,31 @@ public class MuseumRepository : IMuseumRepository
                     foreach (var desc in museum.MuseumDescription)
                         existing.MuseumDescription.Add(desc);
                 }
+
+                existing.RoomNumbers = museum.RoomNumbers?.ToList() ?? new List<FloorOfRooms>();
             }
         }
 
-        await _context.SaveChangesAsync();  
+        await _context.SaveChangesAsync();
     }
 
     public async Task DeleteMuseums(List<Museums> museums, List<Beacons> beacons, List<Questions> questions)
     {
-        if (beacons.Any())
+        if (beacons.Any() && beacons != null)
         {
-            _context.Beacons.RemoveRange(beacons);
-        }
-        
-        if (questions.Any())
-        {
-            _context.Questions.RemoveRange(questions);
+            foreach (var beacon in beacons)
+            {
+                _context.Beacons.Remove(beacon);
+            }
         }
 
-        _context.Museums.RemoveRange(museums);
+        if (questions.Any() && questions != null)
+        {
+            foreach (var question in questions)
+            {
+                _context.Questions.Remove(question);
+            }
+        }
 
         await _context.SaveChangesAsync();
     }
