@@ -38,7 +38,7 @@ public class ArtifactService : IArtifactService
 
     public async Task<List<ArtifactsDto>> GetArtifacts(int? museumId, int? artifactId, string? museumName, string? artifactName, int? floor, int? room, List<string>? labels)
     {
-        var repo = _repository.GetArtifacts();
+        var repo = _repository.GetArtifacts().AsQueryable();
 
         if (repo == null || !repo.Any())
         {

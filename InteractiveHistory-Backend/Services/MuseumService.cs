@@ -81,7 +81,7 @@ public class MuseumService : IMuseumService
 
     public async Task<List<MuseumProjectionDto>> GetMuseumProjections(int? id, string? museumName, double? latitudeMin, double? longitudeMin, double? latitudeMax, double? longitudeMax)
     {
-        var repo = _repository.GetMuseums();
+        var repo = _repository.GetMuseums().AsQueryable();
 
         if (repo == null || !repo.Any())
         {

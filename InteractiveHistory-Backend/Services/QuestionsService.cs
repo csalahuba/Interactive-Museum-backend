@@ -32,7 +32,7 @@ public class QuestionsService : IQuestionsService
 
     public async Task<List<QuestionaireDto>> GetQuestions(int? id, int? museumId, string? question, string? label)
     {
-        var repo = _repository.GetQuestions();
+        var repo = _repository.GetQuestions().AsQueryable();
 
         if (repo == null || !repo.Any())
         {

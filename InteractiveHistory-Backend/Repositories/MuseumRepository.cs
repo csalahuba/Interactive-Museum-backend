@@ -75,11 +75,15 @@ public class MuseumRepository : IMuseumRepository
 
     public async Task DeleteMuseums(List<Museums> museums, List<Beacons> beacons, List<Questions> questions)
     {
-        if (beacons.Any())
+        if (beacons.Any() && beacons != null)
         {
+            foreach (var beacon in beacons)
+            {
+                _context.Beacons.Remove(beacon);
+            }
         }
 
-        if (questions.Any())
+        if (questions.Any() && questions != null)
         {
             foreach (var question in questions)
             {

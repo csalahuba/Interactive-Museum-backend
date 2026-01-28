@@ -98,7 +98,7 @@ public class BeaconService : IBeaconService
             CoordinateX = b.CoordinateX,
             CoordinateY = b.CoordinateY,
             RoomNr = b.RoomNr
-        }).ToListAsync();
+        }).AsNoTracking().ToListAsync();
     }
 
     public async Task<List<BeaconDto>> AddBeacons(List<BeaconDto> beacons)
