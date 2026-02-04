@@ -141,12 +141,14 @@ namespace Museum.Controllers
 
         private void SetAccessTokenCookie(string accessToken, int accessMinutes)
         {
+            
             var cookieOptions = new CookieOptions
             {
                 HttpOnly = true,
-                Secure = true,
-                SameSite = SameSiteMode.Strict,
-                Expires = DateTime.UtcNow.AddMinutes(accessMinutes)
+                Secure = false,
+                SameSite = SameSiteMode.Lax,
+                Expires = DateTime.UtcNow.AddMinutes(accessMinutes),
+                Path = "/"
             };
 
             Response.Cookies.Append("accessToken", accessToken, cookieOptions);
@@ -157,9 +159,10 @@ namespace Museum.Controllers
             var cookieOptions = new CookieOptions
             {
                 HttpOnly = true,
-                Secure = true,
-                SameSite = SameSiteMode.Strict,
-                Expires = DateTime.UtcNow.AddDays(expirationDays)
+                Secure = false,
+                SameSite = SameSiteMode.Lax,
+                Expires = DateTime.UtcNow.AddDays(expirationDays),
+                Path = "/"
             };
 
             Response.Cookies.Append("refreshToken", refreshToken, cookieOptions);
