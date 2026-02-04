@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Museum.Models;
 
 namespace Museum
 {
@@ -16,6 +17,8 @@ namespace Museum
         public DbSet<Museums> Museums { get; set; }
 
         public DbSet<Questions> Questions { get; set; }
+
+        public DbSet<User> Users { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

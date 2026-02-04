@@ -1,8 +1,9 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 [ApiController]
 [Route("api/[controller]")]
-
+[Authorize]
 public class QuestionsController : Controller
 {
     private readonly IQuestionsService _service;
@@ -12,6 +13,7 @@ public class QuestionsController : Controller
         _service = questionsService;
     }
 
+    [Authorize(Roles = "Admin,Supervisor")]
     [HttpGet]
     public async Task<ActionResult<IEnumerable<BeaconDto>>> GetBeacons([FromQuery] int? id, [FromQuery] int? museum, [FromQuery] string? question, [FromQuery] string? label)
     {
@@ -30,6 +32,7 @@ public class QuestionsController : Controller
         }
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     public async Task<ActionResult<IEnumerable<QuestionaireDto>>> AddQuestions([FromBody] List<QuestionaireDto> questions)
     {
@@ -57,6 +60,7 @@ public class QuestionsController : Controller
         }
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPut]
     public async Task<ActionResult<IEnumerable<QuestionaireDto>>> UpdateQuestions([FromBody] List<QuestionaireDto> questions)
     {
@@ -84,6 +88,7 @@ public class QuestionsController : Controller
         }
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpDelete]
     public async Task<ActionResult> DeleteQuestions([FromBody] List<int> questionIds)
     {
