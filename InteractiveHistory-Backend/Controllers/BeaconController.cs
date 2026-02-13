@@ -13,7 +13,6 @@ public class BeaconController : Controller
         _service = beaconService;
     }
 
-    [Authorize(Roles = "Admin,Supervisor")]
     [HttpGet]
     public async Task<ActionResult<IEnumerable<BeaconDto>>> GetBeacons([FromQuery] int? id, [FromQuery] string? uuid, [FromQuery] int? museumId, [FromQuery] int? minor, [FromQuery] int? major, [FromQuery] string? label, [FromQuery] int? txPower, [FromQuery] int? powerFromOneMeter, [FromQuery] double? coordinateX, [FromQuery] double? coordinateY)
     {
@@ -32,7 +31,7 @@ public class BeaconController : Controller
         }
     }
 
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin,Supervisor")]
     [HttpPost]
     public async Task<ActionResult<IEnumerable<BeaconDto>>> AddBeacons([FromBody] List<BeaconDto> beacons)
     {
@@ -60,7 +59,7 @@ public class BeaconController : Controller
         }
     }
 
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin,Supervisor")]
     [HttpPut]
     public async Task<ActionResult<IEnumerable<BeaconDto>>> UpdateBeacons([FromBody] List<BeaconDto> beacons)
     {

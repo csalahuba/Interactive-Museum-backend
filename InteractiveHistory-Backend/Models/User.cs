@@ -8,6 +8,8 @@ namespace Museum.Models
 
         public required string PasswordHash { get; set; }
 
+        public required string Salt { get; set; }
+
         public required string Role { get; set; }
     }
 }

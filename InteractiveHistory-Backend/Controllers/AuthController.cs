@@ -52,30 +52,25 @@ namespace Museum.Controllers
             var accessToken = _jwtTokenService.GenerateAccessToken(user.Id, user.Username, user.Role);
             var refreshToken = _jwtTokenService.GenerateRefreshToken(user.Id);
 
-            var accessMinutes = int.Parse(_configuration["JwtSettings:AccessTokenExpirationMinutes"] ?? "15");
-            var refreshDays = int.Parse(_configuration["JwtSettings:RefreshTokenExpirationDays"] ?? "7");
-
-            SetTokenCookies(accessToken, refreshToken, accessMinutes, refreshDays);
-
             return Ok(new AuthResponseDto
             {
                 Username = user.Username,
                 Role = user.Role,
-                Message = "Login successful"
+                Message = "Login successful",
+                AccessToken = accessToken,
+                RefreshToken = refreshToken
             });
         }
 
         [HttpPost("refresh")]
-        public async Task<IActionResult> Refresh()
+        public async Task<IActionResult> Refresh([FromBody] RefreshTokenDto refreshTokenDto)
         {
-            var refreshToken = Request.Cookies["refreshToken"];
-
-            if (string.IsNullOrEmpty(refreshToken))
+            if (string.IsNullOrEmpty(refreshTokenDto.RefreshToken))
             {
                 return Unauthorized(new { message = "Refresh token not found" });
             }
 
-            var principal = _jwtTokenService.ValidateToken(refreshToken);
+            var principal = _jwtTokenService.ValidateToken(refreshTokenDto.RefreshToken);
 
             if (principal == null)
             {
@@ -97,24 +92,16 @@ namespace Museum.Controllers
             }
 
             var newAccessToken = _jwtTokenService.GenerateAccessToken(user.Id, user.Username, user.Role);
+            var newRefreshToken = _jwtTokenService.GenerateRefreshToken(user.Id);
 
-            var accessMinutes = int.Parse(_configuration["JwtSettings:AccessTokenExpirationMinutes"] ?? "15");
-
-            SetAccessTokenCookie(newAccessToken, accessMinutes);
-
-            return Ok(new { message = "Token refreshed successfully" });
-        }
-
-        [HttpPost("logout")]
-        [Authorize]
-        public async Task<IActionResult> Logout()
-        {
-            await _authService.LogoutAsync();
-
-            Response.Cookies.Delete("accessToken");
-            Response.Cookies.Delete("refreshToken");
-
-            return Ok(new { message = "Logged out successfully" });
+            return Ok(new AuthResponseDto
+            {
+                Username = user.Username,
+                Role = user.Role,
+                Message = "Token refreshed successfully",
+                AccessToken = newAccessToken,
+                RefreshToken = newRefreshToken
+            });
         }
 
         [HttpGet("me")]
@@ -131,38 +118,6 @@ namespace Museum.Controllers
                 username,
                 role
             });
-        }
-
-        private void SetTokenCookies(string accessToken, string refreshToken, int accessMinutes, int refreshDays)
-        {
-            SetAccessTokenCookie(accessToken, accessMinutes);
-            SetRefreshTokenCookie(refreshToken, refreshDays);
-        }
-
-        private void SetAccessTokenCookie(string accessToken, int accessMinutes)
-        {
-            var cookieOptions = new CookieOptions
-            {
-                HttpOnly = true,
-                Secure = true,
-                SameSite = SameSiteMode.Strict,
-                Expires = DateTime.UtcNow.AddMinutes(accessMinutes)
-            };
-
-            Response.Cookies.Append("accessToken", accessToken, cookieOptions);
-        }
-
-        private void SetRefreshTokenCookie(string refreshToken, int expirationDays)
-        {
-            var cookieOptions = new CookieOptions
-            {
-                HttpOnly = true,
-                Secure = true,
-                SameSite = SameSiteMode.Strict,
-                Expires = DateTime.UtcNow.AddDays(expirationDays)
-            };
-
-            Response.Cookies.Append("refreshToken", refreshToken, cookieOptions);
         }
     }
 }

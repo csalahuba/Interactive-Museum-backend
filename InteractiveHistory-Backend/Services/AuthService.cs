@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using Museum.Models;
 using Museum.Models.DtoModels;
 using Museum.Repositories.Interfaces;
@@ -26,12 +27,15 @@ namespace Museum.Services
                 return null;
             }
 
-            var passwordHash = BCrypt.Net.BCrypt.HashPassword(registerDto.Password);
+            var salt = GenerateSalt();
+
+            var passwordHash = BCrypt.Net.BCrypt.HashPassword(registerDto.Password + salt);
 
             var user = new User
             {
                 Username = registerDto.Username,
                 PasswordHash = passwordHash,
+                Salt = salt,
                 Role = registerDto.Role
             };
 
@@ -47,7 +51,7 @@ namespace Museum.Services
                 return null;
             }
 
-            bool isPasswordValid = BCrypt.Net.BCrypt.Verify(loginDto.Password, user.PasswordHash);
+            bool isPasswordValid = BCrypt.Net.BCrypt.Verify(loginDto.Password + user.Salt, user.PasswordHash);
 
             if (!isPasswordValid)
             {
@@ -62,9 +66,14 @@ namespace Museum.Services
             return await _userRepository.GetByIdAsync(userId);
         }
 
-        public async Task<bool> LogoutAsync()
+        private static string GenerateSalt()
         {
-            return await Task.FromResult(true);
+            byte[] saltBytes = new byte[32];
+            using (var rng = RandomNumberGenerator.Create())
+            {
+                rng.GetBytes(saltBytes);
+            }
+            return Convert.ToBase64String(saltBytes);
         }
     }
 }

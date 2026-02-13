@@ -13,7 +13,6 @@ public class ArtifactController : Controller
         _service = artifactService;
     }
 
-    [Authorize(Roles = "Admin,Supervisor")]
     [HttpGet]
     public async Task<ActionResult<IEnumerable<ArtifactsDto>>> GetArtifacts([FromQuery] int? museumId, [FromQuery] int? artifactId, [FromQuery] string? museumName, [FromQuery] string? artifactName, [FromQuery] int? floor, [FromQuery] int? room, [FromQuery] List<string>? labels)
     {
@@ -32,7 +31,6 @@ public class ArtifactController : Controller
         }
     }
 
-    [Authorize(Roles = "Admin,Supervisor")]
     [HttpPost("evaluate")]
     public async Task<ActionResult<IEnumerable<ArtifactValuationDtoOut>>> GetEvaluatedArtifacts([FromBody] ArtifactValuationDtoIn questionaireLabels)
     {
@@ -47,7 +45,7 @@ public class ArtifactController : Controller
         }
     }
 
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin,Supervisor")]
     [HttpPost]
     public async Task<ActionResult<IEnumerable<ArtifactsDto>>> AddArtifacts([FromBody] List<ArtifactsDto> artifacts)
     {
@@ -75,7 +73,7 @@ public class ArtifactController : Controller
         }
     }
 
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin,Supervisor")]
     [HttpPut]
     public async Task<ActionResult<IEnumerable<ArtifactsDto>>> UpdateArtifacts([FromBody] List<ArtifactsDto> artifacts)
     {

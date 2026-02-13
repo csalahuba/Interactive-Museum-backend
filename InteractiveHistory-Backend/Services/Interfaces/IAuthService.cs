@@ -8,6 +8,5 @@ namespace Museum.Services.Interfaces
         Task<User?> RegisterAsync(RegisterDto registerDto);
         Task<User?> LoginAsync(LoginDto loginDto);
         Task<User?> GetUserByIdAsync(int userId);
-        Task<bool> LogoutAsync();
     }
 }

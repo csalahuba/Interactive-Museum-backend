@@ -13,7 +13,6 @@ public class MuseumController : Controller
         _service = museumService;
     }
 
-    [Authorize(Roles = "Admin,Supervisor")]
     [HttpGet]
     public async Task<ActionResult<IEnumerable<MuseumsDto>>> GetMuseums([FromQuery] int? id)
     {
@@ -32,7 +31,6 @@ public class MuseumController : Controller
         }
     }
 
-    [Authorize(Roles = "Admin,Supervisor")]
     [HttpGet("projections")]
     public async Task<ActionResult<IEnumerable<MuseumProjectionDto>>> GetMuseumProjec([FromQuery] int? id, [FromQuery] string? museumName, [FromQuery] double? latitudeMin, [FromQuery] double? longitudeMin, [FromQuery] double? latitudeMax, [FromQuery] double? longitudeMax)
     {
@@ -51,7 +49,7 @@ public class MuseumController : Controller
         }
     }
 
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin,Supervisor")]
     [HttpPost]
     public async Task<ActionResult> AddMuseums([FromBody] List<MuseumsDto> museums)
     {
@@ -79,7 +77,7 @@ public class MuseumController : Controller
         }
     }
 
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin,Supervisor")]
     [HttpPut]
     public async Task<ActionResult> UpdateMuseums([FromBody] List<MuseumsDto> museums)
     {
