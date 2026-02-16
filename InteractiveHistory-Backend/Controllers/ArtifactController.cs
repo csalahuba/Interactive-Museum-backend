@@ -1,8 +1,9 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 [ApiController]
 [Route("api/[controller]")]
-
+[Authorize]
 public class ArtifactController : Controller
 {
     private readonly IArtifactService _service;
@@ -44,6 +45,7 @@ public class ArtifactController : Controller
         }
     }
 
+    [Authorize(Roles = "Admin,Supervisor")]
     [HttpPost]
     public async Task<ActionResult<IEnumerable<ArtifactsDto>>> AddArtifacts([FromBody] List<ArtifactsDto> artifacts)
     {
@@ -71,6 +73,7 @@ public class ArtifactController : Controller
         }
     }
 
+    [Authorize(Roles = "Admin,Supervisor")]
     [HttpPut]
     public async Task<ActionResult<IEnumerable<ArtifactsDto>>> UpdateArtifacts([FromBody] List<ArtifactsDto> artifacts)
     {
@@ -98,6 +101,7 @@ public class ArtifactController : Controller
         }
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpDelete]
     public async Task<ActionResult> DeleteArtifacts([FromQuery] List<int> artifactIds)
     {

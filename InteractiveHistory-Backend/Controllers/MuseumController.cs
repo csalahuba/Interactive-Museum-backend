@@ -1,8 +1,9 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 [ApiController]
 [Route("api/[controller]")]
-
+[Authorize]
 public class MuseumController : Controller
 {
     private readonly IMuseumService _service;
@@ -48,6 +49,7 @@ public class MuseumController : Controller
         }
     }
 
+    [Authorize(Roles = "Admin,Supervisor")]
     [HttpPost]
     public async Task<ActionResult> AddMuseums([FromBody] List<MuseumsDto> museums)
     {
@@ -75,6 +77,7 @@ public class MuseumController : Controller
         }
     }
 
+    [Authorize(Roles = "Admin,Supervisor")]
     [HttpPut]
     public async Task<ActionResult> UpdateMuseums([FromBody] List<MuseumsDto> museums)
     {
@@ -102,6 +105,7 @@ public class MuseumController : Controller
         }
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpDelete]
     public async Task<ActionResult> DeleteMuseums([FromQuery] List<int> museumIds)
     {

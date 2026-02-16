@@ -1,2 +1,3 @@
 /InteractiveHistory-Backend/bin/
 /InteractiveHistory-Backend/obj/
+**/launchSettings.json

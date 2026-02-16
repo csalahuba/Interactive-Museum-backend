@@ -1,8 +1,9 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 [ApiController]
 [Route("api/[controller]")]
-
+[Authorize]
 public class BeaconController : Controller
 {
     private readonly IBeaconService _service;
@@ -30,6 +31,7 @@ public class BeaconController : Controller
         }
     }
 
+    [Authorize(Roles = "Admin,Supervisor")]
     [HttpPost]
     public async Task<ActionResult<IEnumerable<BeaconDto>>> AddBeacons([FromBody] List<BeaconDto> beacons)
     {
@@ -57,6 +59,7 @@ public class BeaconController : Controller
         }
     }
 
+    [Authorize(Roles = "Admin,Supervisor")]
     [HttpPut]
     public async Task<ActionResult<IEnumerable<BeaconDto>>> UpdateBeacons([FromBody] List<BeaconDto> beacons)
     {
@@ -84,6 +87,7 @@ public class BeaconController : Controller
         }
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpDelete]
     public async Task<ActionResult> DeleteBeacons([FromBody] List<BeaconDto> beacons)
     {
