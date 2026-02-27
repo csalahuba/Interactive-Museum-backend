@@ -13,6 +13,7 @@ public class MuseumController : Controller
         _service = museumService;
     }
 
+    [AllowAnonymous]
     [HttpGet]
     public async Task<ActionResult<IEnumerable<MuseumsDto>>> GetMuseums([FromQuery] int? id)
     {
@@ -31,6 +32,7 @@ public class MuseumController : Controller
         }
     }
 
+    [AllowAnonymous]
     [HttpGet("projections")]
     public async Task<ActionResult<IEnumerable<MuseumProjectionDto>>> GetMuseumProjec([FromQuery] int? id, [FromQuery] string? museumName, [FromQuery] double? latitudeMin, [FromQuery] double? longitudeMin, [FromQuery] double? latitudeMax, [FromQuery] double? longitudeMax)
     {

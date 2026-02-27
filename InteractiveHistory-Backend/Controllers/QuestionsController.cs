@@ -12,6 +12,7 @@ public class QuestionsController : Controller
         _service = questionsService;
     }
 
+    [AllowAnonymous]
     [HttpGet]
     public async Task<ActionResult<IEnumerable<QuestionaireDto>>> GetQuestions([FromQuery] int? id, [FromQuery] int? museum, [FromQuery] string? question, [FromQuery] string? label)
     {
